@@ -68,7 +68,8 @@
       <h2 class="reveal">Selected work</h2>
       <div class="work-list">
         <article class="project project-a reveal">
-          <a href="#" class="project-link">
+          <!-- a container, not a link: page 3 of the journal holds real links (Research / Solution) -->
+          <div class="project-link">
             <div class="project-visual">
               <!-- Travel journal: on hover/focus the right-hand page turns over on the spine, like a real book,
                    revealing the next spread with the motion piece taped in. -->
@@ -80,9 +81,15 @@
                       <video src="assets/google-plan-pins-to-plan-1x1-web.mp4" poster="assets/google-plan-pins-to-plan-1x1-poster.jpg" muted loop playsinline preload="none"></video>
                     </figure>
                   </div>
-                  <div class="journal-leaf" aria-hidden="true">
-                    <div class="leaf-face leaf-front"><img src="assets/travel-journal.webp" width="1700" height="862" alt="" loading="lazy" decoding="async"></div>
-                    <div class="leaf-face leaf-back"><p class="journal-title">Google Plan</p><p class="journal-note">one app for the whole trip</p></div>
+                  <div class="journal-leaf">
+                    <div class="leaf-face leaf-front" aria-hidden="true"><img src="assets/travel-journal.webp" width="1700" height="862" alt="" loading="lazy" decoding="async"></div>
+                    <div class="leaf-face leaf-back">
+                      <p class="journal-title">Google Plan</p><p class="journal-note">one app for the whole trip</p>
+                      <nav class="journal-links" aria-label="Google Plan case study">
+                        <a class="journal-btn" href="google-plan/research/" data-sheet data-title="Google Plan · Research">View research <svg class="arrow" viewBox="0 0 22 14" width="22" height="14" aria-hidden="true"><path d="M1 7h19M14 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+                        <span class="journal-btn is-soon" aria-disabled="true">View solution <small>soon</small></span>
+                      </nav>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -96,12 +103,12 @@
                 <div><dt>Type</dt><dd>Capstone</dd></div>
                 <div><dt>Year</dt><dd>2026</dd></div>
               </dl>
-              <span class="project-cta is-soon">Case study coming soon</span>
+              <a class="project-cta" href="google-plan/research/" data-sheet data-title="Google Plan · Research">Read the research <svg class="arrow" viewBox="0 0 22 14" width="22" height="14" aria-hidden="true"><path d="M1 7h19M14 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
             </div>
-          </a>
+          </div>
         </article>
         <article class="project project-b reveal">
-          <a href="mindline/" class="project-link">
+          <a href="mindline/" class="project-link" data-sheet>
             <div class="project-visual">
               <!-- Turns over on hover/focus to the 30s promo; a click still opens the case study. -->
               <div class="cover cover-flip">

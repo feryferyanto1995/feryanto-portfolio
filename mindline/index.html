@@ -301,6 +301,9 @@ body{font-family:var(--display);-webkit-font-smoothing:antialiased}
 .brand img{display:none}
 .links a{font-weight:500}
 .links a:hover,.brand:hover{text-decoration:underline wavy var(--accent) 1.5px;text-underline-offset:6px}
+.links .home .sm{display:none}
+.links .home{white-space:nowrap;display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border:1.5px solid var(--line);border-radius:var(--wobble);text-decoration:none}
+.links .home:hover,.links .home:focus-visible{background:var(--star);border-color:var(--star);color:var(--ink);text-decoration:none}
 .in-sheet .nav{display:none}
 .in-sheet [id]{scroll-margin-top:0}
 /* reveal inside the sheet: hero rises in, staggered, once the sheet starts sliding (same curve as the reference) */
@@ -352,7 +355,11 @@ body{font-family:var(--display);-webkit-font-smoothing:antialiased}
 @media (max-width:820px){
   body{font-size:16px}
   .wrap{padding:0 20px}
-  .links{display:none}
+  .links a:not(.home){display:none} /* phones keep only the way back */
+  .links .home{padding:7px 12px;font-size:13px}
+  .links .home .lg{display:none}
+  .links .home .sm{display:inline}
+  .brand{white-space:nowrap;font-size:16px}
   .hero{padding-top:56px}
   .hero h1{font-size:48px;line-height:52px}
   .hero .lede{font-size:19px;line-height:28px}
@@ -395,7 +402,7 @@ body{font-family:var(--display);-webkit-font-smoothing:antialiased}
 <!-- NAV -->
 <div class="nav"><div class="wrap">
   <a class="brand" href="../#work"><img src="img/symbol-general.png" alt="">Feryanto · UX case study</a>
-  <nav class="links" aria-label="Sections"><a href="#problem">The problem</a><a href="#test">3:12am test</a><a href="#redesign">Redesign</a><a href="#impact">Impact</a></nav>
+  <nav class="links" aria-label="Sections"><a href="#problem">The problem</a><a href="#test">3:12am test</a><a href="#redesign">Redesign</a><a href="#impact">Impact</a><a class="home" href="../#work"><svg viewBox="0 0 22 14" width="18" height="12" aria-hidden="true"><path d="M21 7H2M8 1 2 7l6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="lg">Back to portfolio</span><span class="sm">Portfolio</span></a></nav>
 </div></div>
 
 <!-- HERO -->

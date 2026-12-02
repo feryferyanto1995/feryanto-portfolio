@@ -232,6 +232,8 @@ h2 { margin: 0; font-weight: 800; letter-spacing: -.03em; line-height: 1.05; fon
 .project-cta .arrow { transition: transform .4s var(--ease); }
 .project-link:hover .project-cta .arrow, .project-link:focus-visible .project-cta .arrow { transform: translateX(5px); }
 .project-cta.is-soon { color: var(--mute); font: 1.15rem var(--hand); }
+a.project-cta { text-decoration: none; }
+a.project-cta:hover .arrow, a.project-cta:focus-visible .arrow { transform: translateX(5px); }
 @media (max-width: 960px) {
   .project-link { grid-template-columns: 1fr; gap: 36px; }
   .project-a .project-body { display: block; }
@@ -303,10 +305,19 @@ h2 { margin: 0; font-weight: 800; letter-spacing: -.03em; line-height: 1.05; fon
   display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 2%;
   background: linear-gradient(270deg, #E9D5B4, #F5E8D2 22%, #F7EBD6); color: #4A3A2C;
 }
+/* page 3: where to go next. Research opens in the sheet; Solution (part 2) isn't built yet. */
+.journal-links { display: flex; flex-direction: column; gap: 10px; margin-top: 7%; width: min(62%, 240px); }
+.journal-btn { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: .7em 1em; border: 1.5px solid #3B2C20; border-radius: 6px; font: 700 clamp(.8rem, 1.15vw, 1rem)/1 var(--display); text-decoration: none; color: #F7EBD6; background: #3B2C20; transition: background .25s ease, color .25s ease; }
+.journal-btn .arrow { width: 18px; transition: transform .4s var(--ease); }
+a.journal-btn:hover, a.journal-btn:focus-visible { background: #A3402E; border-color: #A3402E; }
+a.journal-btn:hover .arrow, a.journal-btn:focus-visible .arrow { transform: translateX(4px); }
+.journal-btn.is-soon { background: transparent; color: #8A7660; border-style: dashed; border-color: #B9A487; cursor: default; }
+.journal-btn small { font: 1rem/1 var(--hand); }
+.project-a .cover-book { cursor: pointer; }
 .journal .journal-title { margin: 0; max-width: none; color: #3B2C20; font: 800 clamp(1.4rem, 2.6vw, 2.4rem)/1 var(--display); letter-spacing: -.03em; }
-.project-link.is-flipped .journal-leaf, .project-link:focus-visible .journal-leaf { transform: translateZ(1px) rotateY(-180deg); } /* 1px lift keeps it off the spread's plane */
+.project-link.is-flipped .journal-leaf, .project-link:focus-visible .journal-leaf, .project-link:focus-within .journal-leaf { transform: translateZ(1px) rotateY(-180deg); } /* 1px lift keeps it off the spread's plane */
 @media (hover: hover) { .project-link:hover .journal-leaf { transform: translateZ(1px) rotateY(-180deg); } }
-.project-link.is-flipped .journal-next::before, .project-link:focus-visible .journal-next::before { opacity: 0; }
+.project-link.is-flipped .journal-next::before, .project-link:focus-visible .journal-next::before, .project-link:focus-within .journal-next::before { opacity: 0; }
 @media (hover: hover) { .project-link:hover .journal-next::before { opacity: 0; } .project-link:hover .leaf-front::after { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .journal-leaf, .journal-next::before { transition: none; } }
 /* mindline card: the mirror illustration on the front, the 30s promo on the back (square, like the old video card) */

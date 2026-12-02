@@ -1,0 +1,660 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700&family=Patrick+Hand&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Google Plan, part 1: Research | Feryanto</title>
+<meta name="description" content="UX case study, part 1: where trip planning breaks, from desk research, four interviews and a 55-person survey.">
+<script>
+  // Inside the portfolio's sheet, Esc closes it (the parent listens for this message).
+  if (window.top !== window) {
+    document.documentElement.classList.add("in-sheet");
+    addEventListener("keydown", (e) => { if (e.key === "Escape") parent.postMessage("sheet:close", location.origin); });
+  }
+</script>
+<style>
+@font-face{font-family:'Google Sans';src:url(fonts/google-sans-400.woff2) format('woff2');font-weight:400}
+@font-face{font-family:'Google Sans';src:url(fonts/google-sans-500.woff2) format('woff2');font-weight:500}
+@font-face{font-family:'Google Sans';src:url(fonts/google-sans-700.woff2) format('woff2');font-weight:700}
+:root{
+  --page:#F2F2F2; --sheet:#FFFFFF; --nav:#EDF3F3; --chip:#F0F0F0; --ai:#F0F3FF;
+  --hair:#E4E4E4; --ctl:#C6C6C6;
+  --ink:#1E1E1E; --mute:#5E5E5E;
+  --teal:#007B8A; --teal-text:#0A7480; --teal-icon:#006878; --teal-deep:#004E57;
+  --tonal:#D2F6FF; --selected:#C0EAF3; --saved:#A8DEE7; --pin:#00ABC0;
+  --closed:#C03630; --new:#C3EDCF;
+  --f:'Google Sans',Roboto,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--page);font:400 17px/26px var(--f);color:var(--ink)}
+.page{width:1440px;background:var(--page);padding-bottom:12px}
+.in{width:1200px;margin:0 auto}
+p{color:var(--ink)}
+.mute{color:var(--mute)}
+svg.i{width:20px;height:20px;fill:currentColor;flex:none;display:block}
+
+/* app bar */
+.bar{height:72px;background:#fff;border-bottom:1px solid var(--hair)}
+.bar .in{height:72px;display:flex;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:12px;font:500 20px/1 var(--f)}
+.brand .mk{width:32px;height:32px;border-radius:50%;background:var(--teal);color:#fff;display:flex;align-items:center;justify-content:center}
+.brand .mk svg{width:18px;height:18px}
+.tabs{display:flex;height:72px}
+.tab{display:flex;align-items:center;gap:8px;padding:0 22px;font:500 15px/1 var(--f);color:var(--mute);position:relative}
+.tab.on{color:var(--teal-text)}
+.tab.on:after{content:"";position:absolute;left:14px;right:14px;bottom:0;height:3px;border-radius:3px 3px 0 0;background:var(--teal)}
+.tab .b{font:500 12px/1 var(--f);padding:4px 8px;border-radius:6px;background:var(--chip);color:var(--mute)}
+
+/* sheet */
+.sheet{background:var(--sheet);border-radius:26px;margin:12px auto 0;width:1392px;padding:96px 0}
+.label{display:flex;align-items:center;gap:8px;font:500 15px/20px var(--f);color:var(--teal-text)}
+.label svg{width:18px;height:18px;color:var(--teal-icon)}
+h1{font:400 88px/92px var(--f);letter-spacing:-2.5px;margin-top:24px}
+h1 b{font-weight:500;color:var(--teal)}
+h2{font:400 44px/52px var(--f);letter-spacing:-.8px;width:860px;margin-top:16px;text-wrap:balance}
+h3{font:500 22px/28px var(--f)}
+.lead{font:400 20px/30px var(--f);color:var(--mute);width:680px;margin-top:20px}
+
+/* hero */
+.hero{padding:88px 0 80px}
+.hero .lede{font:400 24px/34px var(--f);color:var(--mute);width:720px;margin-top:28px}
+.search{margin-top:56px;height:64px;border-radius:999px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.14),0 3px 10px rgba(0,0,0,.10);display:flex;align-items:center;gap:16px;padding:0 12px 0 24px;width:1060px}
+.search svg{color:var(--mute);width:22px;height:22px}
+.search p{flex:1;font:400 19px/1 var(--f);white-space:nowrap}
+.search .go{height:44px;padding:0 20px;border-radius:999px;background:var(--teal);color:#fff;font:500 15px/1 var(--f);display:flex;align-items:center;gap:8px}
+.search .go svg{color:#fff;width:18px;height:18px}
+.chips{display:flex;gap:8px;margin-top:20px}
+.chip{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:10px;background:var(--chip);font:500 14px/1 var(--f)}
+.chip svg{width:18px;height:18px;color:var(--teal-icon)}
+.meta{display:grid;grid-template-columns:repeat(4,1fr);margin-top:72px;border-top:1px solid var(--hair)}
+.meta div{padding-top:20px}
+.meta dt{font:500 13px/18px var(--f);color:var(--mute)}
+.meta dd{font:400 17px/24px var(--f);margin-top:4px}
+
+/* process */
+.dd{margin-top:56px}
+.ddkey{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;margin-top:20px}
+.ddkey b{display:block;font:500 17px/24px var(--f)}
+.ddkey span{font:400 15px/22px var(--f);color:var(--mute)}
+.ddkey .later b,.ddkey .later span{color:#9A9A9A}
+
+/* rq */
+.rq{font:400 36px/46px var(--f);letter-spacing:-.4px;width:900px;margin-top:20px}
+.rq b{font-weight:400;color:var(--teal)}
+.subq{margin-top:40px;width:900px}
+.subq div{display:flex;gap:20px;padding:18px 0;border-top:1px solid var(--hair);align-items:flex-start}
+.subq .n{width:32px;height:32px;border-radius:50%;background:var(--tonal);color:var(--teal-deep);font:500 15px/32px var(--f);text-align:center;flex:none}
+.subq p{padding-top:3px}
+.lesson{display:flex;gap:14px;align-items:flex-start;margin-top:40px;width:900px;padding:18px 22px;border-radius:14px;background:var(--nav)}
+.lesson svg{color:var(--teal-icon);margin-top:3px}
+.lesson p{font:400 15px/23px var(--f)}
+.lesson b{font-weight:500}
+
+/* verdicts */
+.verd{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:16px;margin-top:48px}
+.vc{border-radius:14px;border:1px solid var(--hair);padding:24px}
+.vc .hd{display:flex;align-items:center;justify-content:space-between}
+.badge{display:inline-flex;align-items:center;height:28px;padding:0 12px;border-radius:6px;font:500 13px/1 var(--f)}
+.b-yes{background:var(--new);color:#14532D}
+.b-weak{background:#FDECC8;color:#7A4A00}
+.b-unk{background:var(--chip);color:var(--mute)}
+.b-part{background:var(--tonal);color:var(--teal-deep)}
+.vc .cnt{font:400 14px/1 var(--f);color:var(--mute)}
+.vc .it{padding:14px 0;border-top:1px solid var(--hair);font:400 15px/22px var(--f);color:var(--mute)}
+.vc .it:first-of-type{margin-top:16px}
+.vc .it b{display:block;font:500 16px/22px var(--f);color:var(--ink)}
+
+/* desk */
+.figs{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:48px}
+.fg{background:var(--ai);border-radius:14px;padding:28px}
+.fg .hd{display:flex;align-items:center;gap:8px;font:500 13px/1 var(--f);color:#3A4A8A}
+.fg .hd svg{width:16px;height:16px;color:#2E80FA}
+.fg .n{font:400 64px/1 var(--f);letter-spacing:-1.5px;color:#1F3A93;margin-top:20px}
+.fg p{margin-top:14px;font:400 16px/24px var(--f)}
+.fg small{display:block;margin-top:14px;font:400 13px/19px var(--f);color:#4A5378}
+
+/* interviews */
+.split{display:grid;grid-template-columns:1fr 1fr;gap:64px;margin-top:48px}
+.how .r{display:grid;grid-template-columns:44px 1fr;gap:14px;padding:16px 0;border-top:1px solid var(--hair)}
+.how .ic{width:40px;height:40px;border-radius:50%;background:var(--chip);display:flex;align-items:center;justify-content:center;color:var(--teal-icon)}
+.how b{display:block;font:500 16px/22px var(--f)}
+.how span{font:400 15px/22px var(--f);color:var(--mute)}
+.ppl{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+.pp{display:inline-flex;align-items:center;gap:10px;height:40px;padding:0 14px 0 6px;border-radius:999px;border:1px solid var(--ctl);font:500 14px/1 var(--f)}
+.pp i{width:28px;height:28px;border-radius:50%;background:var(--teal);color:#fff;font:500 12px/28px var(--f);font-style:normal;text-align:center}
+.qs .q{padding:24px 0;border-top:1px solid var(--hair)}
+.qs .q:first-child{border-top:0;padding-top:0}
+.qs blockquote{font:400 26px/36px var(--f);letter-spacing:-.2px}
+.qs cite{display:block;margin-top:10px;font:500 14px/1 var(--f);font-style:normal;color:var(--mute)}
+
+/* survey */
+.stop{display:grid;grid-template-columns:560px 1fr;gap:64px;align-items:center;margin-top:48px}
+.callout{font:400 30px/40px var(--f);letter-spacing:-.3px}
+.callout b{font-weight:400;color:var(--teal)}
+.charts{display:grid;grid-template-columns:1fr 1fr;gap:64px;margin-top:72px}
+.ch h3{font:500 19px/26px var(--f)}
+.ch .s{font:400 14px/20px var(--f);color:var(--mute)}
+.bars{margin-top:18px}
+.br{display:grid;grid-template-columns:1fr 60px;row-gap:6px;padding:8px 0}
+.br .l{font:400 15px/20px var(--f);color:var(--mute)}
+.br .v{font:500 15px/20px var(--f);text-align:right}
+.br .t{grid-column:1/3;height:10px;border-radius:999px;background:var(--saved)}
+.br.hi .t{background:var(--teal)}
+.br.hi .l{color:var(--ink);font-weight:500}
+.take{margin-top:14px;font:400 15px/22px var(--f);color:var(--mute)}
+.lk{margin-top:72px}
+.lr{display:grid;grid-template-columns:210px 1fr 60px;gap:18px;align-items:center;padding:7px 0}
+.lr .l{font:400 15px/20px var(--f)}
+.lr .v{font:500 15px/20px var(--f);text-align:right}
+.st{display:flex;height:30px;border-radius:8px;overflow:hidden}
+.st span{display:flex;align-items:center;justify-content:center;font:500 12px/1 var(--f);color:#fff}
+.k1{background:var(--teal-deep)}.k2{background:var(--teal)}.k3{background:var(--pin)}.k4{background:var(--saved)}.k5{background:var(--tonal)}
+.k3,.k4,.k5{color:var(--ink)!important}
+.key{display:flex;gap:18px;margin-top:14px;font:400 13px/1 var(--f);color:var(--mute)}
+.key span{display:flex;align-items:center;gap:6px}
+.key i{width:11px;height:11px;border-radius:3px;display:block}
+.audit{margin-top:72px;border-radius:14px;background:var(--chip);padding:32px 36px;display:grid;grid-template-columns:300px 1fr;gap:40px}
+.audit .r{display:grid;grid-template-columns:150px 1fr;gap:20px;padding:10px 0;font:400 15px/22px var(--f)}
+.audit .r b{font-weight:500}
+.audit .r span{color:var(--mute)}
+
+/* define */
+.funnel{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:48px;border-radius:14px;overflow:hidden}
+.fn{padding:28px 28px 30px;background:var(--chip)}
+.fn:nth-child(2){background:#E7EDED}
+.fn:nth-child(3){background:var(--selected)}
+.fn:nth-child(4){background:var(--teal);color:#fff}
+.fn .n{font:400 64px/1 var(--f);letter-spacing:-1.5px}
+.fn b{display:block;margin-top:14px;font:500 17px/22px var(--f)}
+.fn span{font:400 14px/20px var(--f);color:var(--mute)}
+.fn:nth-child(4) span{color:#D2F6FF}
+.themes{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:56px}
+.th{border:1px solid var(--hair);border-radius:14px;padding:24px}
+.th .it{padding:14px 0;border-top:1px solid var(--hair);font:400 15px/22px var(--f);color:var(--mute)}
+.th .it:first-of-type{margin-top:16px}
+.th .it b{display:block;font:500 16px/22px var(--f);color:var(--ink)}
+
+/* insight */
+.insight{background:var(--teal-deep);border-radius:26px;width:1392px;margin:12px auto 0;padding:96px 0}
+.insight .label{color:var(--saved)}
+.insight .label svg{color:var(--saved)}
+.insight .state{font:400 60px/68px var(--f);letter-spacing:-1.5px;color:#fff;width:1000px;margin-top:24px}
+.insight .state b{font-weight:400;color:var(--saved)}
+.insight .sub{font:400 20px/30px var(--f);color:#CFE7EA;width:700px;margin-top:28px}
+.fds{margin-top:8px}
+.fd{display:grid;grid-template-columns:56px 1fr;gap:8px;padding:28px 0;border-top:1px solid var(--hair)}
+.fd .n{width:36px;height:36px;border-radius:50%;background:var(--tonal);color:var(--teal-deep);font:500 15px/36px var(--f);text-align:center}
+.fd .hd{display:flex;align-items:center;justify-content:space-between;gap:24px}
+.fd h3{font:500 21px/28px var(--f)}
+.fd .cols{display:grid;grid-template-columns:1fr 1fr 1fr;gap:28px;margin-top:16px}
+.fd .cols b{display:block;font:500 13px/18px var(--f);color:var(--teal-text);margin-bottom:4px}
+.fd .cols div{font:400 15px/22px var(--f);color:var(--mute)}
+
+/* persona */
+.pers{display:grid;grid-template-columns:680px 1fr;gap:56px;margin-top:48px;align-items:center}
+.pers img{width:680px;height:425px;object-fit:cover;border-radius:14px;display:block}
+.pers .nm{font:400 52px/56px var(--f);letter-spacing:-1px}
+.pers .rl{font:400 16px/22px var(--f);color:var(--mute);margin-top:6px}
+.pers dt{font:500 13px/18px var(--f);color:var(--teal-text);margin-top:20px}
+.pers dd{font:400 16px/24px var(--f);margin-top:4px}
+.pers .say{font:400 22px/31px var(--f);margin-top:26px;padding-top:20px;border-top:1px solid var(--hair)}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+.duo img{width:100%;height:367px;object-fit:cover;border-radius:14px;display:block}
+.duo b{display:block;font:500 17px/24px var(--f);margin-top:14px}
+.duo span{font:400 15px/22px var(--f);color:var(--mute)}
+.jr{margin-top:80px}
+.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:20px}
+.sp{border-radius:14px;padding:18px;background:var(--chip)}
+.sp b{display:block;font:500 17px/22px var(--f)}
+.sp span{font:400 14px/20px var(--f);color:var(--mute)}
+.sp.low{background:#FCE8E6}
+.sp.low b,.sp.low span{color:var(--closed)}
+.hmw{margin-top:40px;border-radius:14px;background:var(--tonal);padding:36px 40px}
+.hmw .label{color:var(--teal-deep)}
+.hmw p.q{font:400 30px/40px var(--f);letter-spacing:-.3px;color:var(--teal-deep);width:860px;margin-top:10px}
+
+/* metric */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:64px;margin-top:48px}
+.north{border:1px solid var(--ctl);border-radius:14px;padding:28px}
+.north .nm{font:400 36px/42px var(--f);letter-spacing:-.5px;margin:8px 0 12px}
+.north p{font:400 16px/24px var(--f);color:var(--mute)}
+.sup .r{display:grid;grid-template-columns:44px 1fr;gap:14px;padding:14px 0;border-top:1px solid var(--hair)}
+.sup .r:first-child{margin-top:20px}
+.sup .ic{width:40px;height:40px;border-radius:50%;background:var(--chip);display:flex;align-items:center;justify-content:center;color:var(--teal-icon)}
+.sup b{display:block;font:500 16px/22px var(--f)}
+.sup span{font:400 15px/22px var(--f);color:var(--mute)}
+.guard{display:flex;gap:12px;margin-top:20px;padding:16px 18px;border-radius:10px;background:#FCE8E6;font:400 15px/22px var(--f)}
+.guard svg{color:var(--closed);margin-top:1px}
+.cant .r{display:flex;gap:12px;padding:14px 0;border-top:1px solid var(--hair);font:400 16px/24px var(--f)}
+.cant .r svg{color:var(--closed);margin-top:2px}
+.risk{margin-top:28px;border-radius:14px;background:var(--nav);padding:24px}
+.risk p{font:400 15px/23px var(--f);color:var(--mute);margin-top:8px}
+
+/* next */
+.next{width:1392px;margin:12px auto 0;border-radius:26px;background:#fff;padding:64px 0}
+.next .in{display:flex;align-items:center;justify-content:space-between}
+.next h2{width:640px;margin-top:12px;font-size:40px;line-height:48px}
+.next p.s{font:400 17px/26px var(--f);color:var(--mute);margin-top:12px;width:620px}
+.pill{display:inline-flex;align-items:center;gap:8px;height:48px;padding:0 24px;border-radius:999px;background:var(--tonal);color:var(--teal-deep);font:500 15px/1 var(--f)}
+.fine{width:1200px;margin:28px auto 16px;display:flex;justify-content:space-between;font:400 13px/18px var(--f);color:var(--mute)}
+
+/* ---- web: responsive ---- */
+.page{width:auto}
+.in{width:auto;max-width:1200px;margin:0 auto;padding:0 32px;box-sizing:content-box}
+.sheet,.insight,.next{width:auto;max-width:1392px;margin:12px 12px 0}
+@media (min-width:1416px){.sheet,.insight,.next{margin:12px auto 0}}
+h2,.lead,.hero .lede,.search,.rq,.subq,.lesson,.callout,.insight .state,.insight .sub,.hmw p.q,.next h2,.next p.s,.pers img{width:auto;max-width:100%}
+h2{max-width:860px}.lead{max-width:680px}.hero .lede{max-width:720px}.search{max-width:1060px}.rq,.subq,.lesson{max-width:900px}
+.insight .state{max-width:1000px}.insight .sub{max-width:700px}.hmw p.q{max-width:860px}.next h2{max-width:640px}.next p.s{max-width:620px}
+.dd svg,.jr svg{width:100%;height:auto}
+.stop>*{min-width:0}
+.stop svg{width:100%;max-width:560px;height:auto}
+.key{flex-wrap:wrap;row-gap:10px}
+.home{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--ctl);font:500 14px/1 var(--f);color:var(--ink);text-decoration:none;transition:background .2s ease,border-color .2s ease}
+.home:hover,.home:focus-visible{background:var(--tonal);border-color:var(--teal);color:var(--teal-deep)}
+.home svg{flex:none}
+.home{white-space:nowrap}
+.home .sm{display:none}
+.in-sheet .home{display:none}
+/* footer copied from the mindline case study's: night sky, chalk type, portfolio fonts */
+.foot{margin-top:12px;padding:96px 0 0;background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='640' height='640'><circle cx='153' cy='585' r='1.1' fill='%23C9B6FF' opacity='0.71'/><circle cx='548' cy='231' r='0.5' fill='%23fff' opacity='0.28'/><circle cx='623' cy='340' r='0.9' fill='%23fff' opacity='0.52'/><circle cx='498' cy='499' r='0.9' fill='%23fff' opacity='0.49'/><circle cx='232' cy='308' r='0.6' fill='%23fff' opacity='0.62'/><circle cx='229' cy='114' r='1.4' fill='%23fff' opacity='0.31'/><circle cx='292' cy='69' r='0.6' fill='%23fff' opacity='0.56'/><circle cx='54' cy='388' r='1.3' fill='%23fff' opacity='0.38'/><circle cx='226' cy='200' r='1.0' fill='%23fff' opacity='0.61'/><circle cx='101' cy='559' r='1.1' fill='%23fff' opacity='0.44'/><circle cx='310' cy='114' r='0.7' fill='%23fff' opacity='0.71'/><circle cx='315' cy='112' r='0.9' fill='%23C9B6FF' opacity='0.34'/><circle cx='443' cy='486' r='0.6' fill='%23fff' opacity='0.52'/><circle cx='565' cy='238' r='0.9' fill='%23fff' opacity='0.57'/><circle cx='322' cy='308' r='1.2' fill='%23fff' opacity='0.73'/><circle cx='566' cy='133' r='0.7' fill='%23fff' opacity='0.72'/><circle cx='134' cy='33' r='0.8' fill='%23fff' opacity='0.66'/><circle cx='135' cy='326' r='1.2' fill='%23fff' opacity='0.46'/><circle cx='225' cy='132' r='1.3' fill='%23fff' opacity='0.35'/><circle cx='448' cy='282' r='0.7' fill='%23fff' opacity='0.51'/><circle cx='64' cy='247' r='0.9' fill='%23fff' opacity='0.63'/><circle cx='495' cy='148' r='1.1' fill='%23C9B6FF' opacity='0.54'/><circle cx='475' cy='527' r='1.0' fill='%23C9B6FF' opacity='0.68'/><circle cx='478' cy='279' r='1.4' fill='%23fff' opacity='0.71'/><circle cx='180' cy='543' r='1.2' fill='%23fff' opacity='0.74'/><circle cx='19' cy='566' r='0.7' fill='%23fff' opacity='0.74'/><circle cx='592' cy='534' r='1.1' fill='%23fff' opacity='0.53'/><circle cx='119' cy='17' r='0.5' fill='%23fff' opacity='0.32'/><circle cx='56' cy='234' r='0.9' fill='%23fff' opacity='0.75'/><circle cx='354' cy='324' r='0.9' fill='%23C9B6FF' opacity='0.52'/><circle cx='433' cy='150' r='0.9' fill='%23fff' opacity='0.34'/><circle cx='479' cy='276' r='0.6' fill='%23C9B6FF' opacity='0.71'/><circle cx='376' cy='98' r='1.3' fill='%23fff' opacity='0.44'/><circle cx='296' cy='172' r='0.8' fill='%23fff' opacity='0.59'/></svg>") 0 0 / 640px 640px,#1E1F21;color:#F4F1E8;font-family:"Bricolage Grotesque",system-ui,sans-serif}
+.foot .top{display:grid;grid-template-columns:1fr 1fr;gap:96px;padding-bottom:72px}
+.foot .quote{font:400 30px/40px "Bricolage Grotesque",system-ui,sans-serif;color:#F4F1E8;letter-spacing:-.01em}
+.foot .eyebrow{font:400 20px/24px "Patrick Hand",cursive;color:#F4F1E8}
+.foot .team{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+.tchip{display:inline-flex;align-items:center;height:40px;padding:0 18px;border:1.5px solid rgba(244,241,232,.38);border-radius:255px 15px 225px 15px/15px 225px 15px 255px;font:700 14px/1 "Bricolage Grotesque",system-ui,sans-serif;color:#F4F1E8}
+.tchip.sel{background:#FFD45C;border-color:#FFD45C;color:#18181A}
+.foot .fp{margin-top:24px;font:400 15px/20px "Patrick Hand",cursive;color:#CDD0E0}
+.foot .base{background:#2A2B2E;border-top:1px solid rgba(244,241,232,.38)}
+.foot .base .in{min-height:64px;display:flex;align-items:center;justify-content:space-between;gap:16px;font:700 12px/20px "Bricolage Grotesque",system-ui,sans-serif;color:#F4F1E8}
+h1{font-size:clamp(48px,6.2vw,88px);line-height:1.05}
+::selection{background:var(--tonal);color:var(--teal-deep)}
+:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
+@media (max-width:1100px){
+  .verd,.split,.charts,.two,.stop,.pers{grid-template-columns:1fr;gap:40px}
+  .figs,.themes,.ddkey,.meta{grid-template-columns:1fr 1fr}
+  .funnel{grid-template-columns:1fr 1fr}
+  .steps{grid-template-columns:repeat(3,1fr)}
+  .fd .cols{grid-template-columns:1fr}
+  .pers img{width:100%;height:auto;aspect-ratio:16/10}
+  .next .in{flex-direction:column;align-items:flex-start;gap:24px}
+}
+@media (max-width:700px){
+  body{font-size:16px;line-height:24px}
+  .in{padding:0 20px}
+  .sheet,.insight{padding:56px 0;border-radius:20px;margin:8px 8px 0}
+  .next{margin:8px 8px 0;border-radius:20px}
+  .home{padding:0 12px;font-size:13px}
+  .home .lg{display:none}
+  .home .sm{display:inline}
+  .brand{white-space:nowrap;font-size:17px}
+  .tab{padding:0 10px;font-size:14px}
+  .tabs .b{display:none}
+  .tab{padding:0 12px}
+  h2{font-size:30px;line-height:36px}
+  .rq{font-size:24px;line-height:32px}
+  .callout,.hmw p.q{font-size:22px;line-height:30px}
+  .insight .state{font-size:34px;line-height:40px}
+  .qs blockquote{font-size:20px;line-height:28px}
+  .search{height:auto;flex-wrap:wrap;padding:14px 16px;border-radius:24px}
+  .search p{white-space:normal;line-height:1.35;flex:1 1 200px}
+  .chips{flex-wrap:wrap}
+  .figs,.themes,.ddkey,.meta,.funnel,.steps,.duo{grid-template-columns:1fr}
+  .lr{grid-template-columns:1fr 48px}
+  .lr .st{grid-column:1/3;grid-row:2}
+  .fd{grid-template-columns:44px 1fr}
+  .fd .hd{flex-direction:column;align-items:flex-start;gap:8px}
+}
+@media (max-width:480px){
+  .brand{font-size:0;gap:0} /* logo mark only, so the tabs and the way back fit */
+  .tab{padding:0 8px}
+  .hmw{padding:24px}
+  .foot{padding-top:56px}
+  .foot .top{grid-template-columns:1fr;gap:40px;padding-bottom:48px}
+  .foot .quote{font-size:24px;line-height:32px}
+  .foot .base .in{flex-direction:column;align-items:flex-start;gap:2px;padding-top:14px;padding-bottom:14px}
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+<div class="bar"><div class="in">
+  <div class="brand"><span class="mk"><svg class="i" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="m592-127-243-86-188 75q-8 3-15 1.5t-13-5.5q-6-4-9.5-10t-3.5-14v-565q0-13 7.5-23t19.5-15l182-64q5-2 10-2.5t10-.5q5 0 10 .5t10 2.5l243 85 187-75q8-3 15-2t13 5q6 4 9.5 10.5T840-795v572q0 11-7.5 19T814-192l-182 65q-5 2-10 2.5t-10 .5q-5 0-10-.5t-10-2.5Zm-14-68v-505l-196-66v505l196 66Zm60 0 142-47v-512l-142 54v505Zm-458-12 142-54v-505l-142 47v512Zm458-493v505-505Zm-316-66v505-505Z"/></svg></span>Google Plan</div>
+  <div class="tabs"><span class="tab on">Research</span><span class="tab">Solution <span class="b">Part 2</span></span></div>
+  <a class="home" href="../../#work"><svg viewBox="0 0 22 14" width="18" height="12" aria-hidden="true"><path d="M21 7H2M8 1 2 7l6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="lg">Back to portfolio</span><span class="sm">Portfolio</span></a>
+</div></div>
+
+<!-- HERO -->
+<div class="sheet hero"><div class="in">
+  <div class="label"><svg class="i" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="m480-240-196 84q-30 13-57-5t-27-50v-574q0-24 18-42t42-18h440q24 0 42 18t18 42v574q0 32-27 50t-57 5l-196-84Z"/></svg>Case study, part 1 of 2: Research</div>
+  <h1>Saved pins, <b>no plan.</b></h1>
+  <p class="lede">Where trip planning really breaks, found through four interviews, a 55-person survey and desk research.</p>
+  <div class="search"><svg class="i" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M378-329q-108.16 0-183.08-75Q120-479 120-585t75-181q75-75 181.5-75t181 75Q632-691 632-584.85 632-542 618-502q-14 40-42 75l242 240q9 8.56 9 21.78T818-143q-9 9-22.22 9-13.22 0-21.78-9L533-384q-30 26-69.96 40.5Q423.08-329 378-329Zm-1-60q81.25 0 138.13-57.5Q572-504 572-585t-56.87-138.5Q458.25-781 377-781q-82.08 0-139.54 57.5Q180-666 180-585t57.46 138.5Q294.92-389 377-389Z"/></svg><p>How do young professionals plan trips abroad, and where does it break?</p><span class="go"><svg class="i" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M380-490h184v49q0 10 9.5 14t16.5-3l69-69q9-9 9-21.5t-9-21.5l-69-69q-7-7-16.5-3t-9.5 14v50H350q-13 0-21.5 8.5T320-520v130q0 13 8.5 21.5T350-360q13 0 21.5-8.5T380-390v-100ZM480-77q-12 0-23.5-4T437-93L93-437q-8-8-12-19.5T77-480q0-12 4-23.5T93-523l344-344q8-8 19.5-12t23.5-4q12 0 23.5 4t19.5 12l344 344q8 8 12 19.5t4 23.5q0 12-4 23.5T867-437L523-93q-8 8-19.5 12T480-77Z"/></svg>Our research question</span></div>
+  <div class="chips">
+    <span class="chip"><svg class="i" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="m330-311 213-66q14-5 24-15t15-24l66-213q3-8.64-3.5-15.32T629-648l-213 66q-14 5-24 15t-15 24l-66 213q-3 8.64 3.5 15.32T330-311Zm149.76-129q-16.76 0-28.26-11.74-11.5-11.73-11.5-28.5 0-16.76 11.74-28.26 11.73-11.5 28.5-11.5 16.76 0 28.26 11.74 11.5 11.73 11.5 28.5 0 16.76-11.74 28.26-11.73 11.5-28.5 11.5Zm.51 360q-82.74 0-155.5-31.5Q252-143 197.5-197.5t-86-127.34Q80-397.68 80-480.5t31.5-155.66Q143-709 197.5-763t127.34-85.5Q397.68-880 480.5-880t155.66 31.5Q709-817 763-763t85.5 127Q880-563 880-480.27q0 82.74-31.5 155.5Q817-252 763-197.68q-54 54.31-127 86Q563-80 480.27-80Zm.22-60Q622-140 721-239.49q99-99.48 99-241Q820-622 721-721t-240.51-99q-141.52 0-241 99Q140-622 140-480.49q0 141.52 99.49 241 99.48 99.49 241 99.49ZM480-480Z"/></svg>Desk research</span>
+    <span class="chip"><svg class="i" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M30-240q-12.75 0-21.37-8.63Q0-257.25 0-270v-23q0-38.57 41.5-62.78Q83-380 150.38-380q12.16 0 23.39.5t22.23 2.15q-8 17.35-12 35.17-4 17.81-4 37.18v65H30Zm240 0q-12.75 0-21.37-8.63Q240-257.25 240-270v-35q0-32 17.5-58.5T307-410q32-20 76.5-30t96.5-10q53 0 97.5 10t76.5 30q32 20 49 46.5t17 58.5v35q0 12.75-8.62 21.37Q702.75-240 690-240H270Zm510 0v-65q0-19.86-3.5-37.43T765-377.27q11-1.73 22.17-2.23 11.17-.5 22.83-.5 67.5 0 108.75 23.77T960-293v23q0 12.75-8.62 21.37Q942.75-240 930-240H780Zm-480-60h360v-6q0-37-50.5-60.5T480-390q-79 0-129.5 23.5T300-305v5ZM149.57-410q-28.57 0-49.07-20.56Q80-451.13 80-480q0-29 20.56-49.5Q121.13-550 150-550q29 0 49.5 20.5t20.5 49.93q0 28.57-20.5 49.07T149.57-410Zm660 0q-28.57 0-49.07-20.56Q740-451.13 740-480q0-29 20.56-49.5Q781.13-550 810-550q29 0 49.5 20.5t20.5 49.93q0 28.57-20.5 49.07T809.57-410ZM480-480q-50 0-85-35t-35-85q0-51 35-85.5t85-34.5q51 0 85.5 34.5T600-600q0 50-34.5 85T480-480Zm.35-60Q506-540 523-557.35t17-43Q540-626 522.85-643t-42.5-17q-25.35 0-42.85 17.15t-17.5 42.5q0 25.35 17.35 42.85t43 17.5ZM480-300Zm0-300Z"/></svg>4 interviews</span>
+    <span class="chip"><svg class="i" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M407-198q-12.75 0-21.37-8.68-8.63-8.67-8.63-21.5 0-12.82 8.63-21.32 8.62-8.5 21.37-8.5h403q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32-8.63 8.5-21.38 8.5H407Zm0-252q-12.75 0-21.37-8.68-8.63-8.67-8.63-21.5 0-12.82 8.63-21.32 8.62-8.5 21.37-8.5h403q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32-8.63 8.5-21.38 8.5H407Zm0-253q-12.75 0-21.37-8.68-8.63-8.67-8.63-21.5 0-12.82 8.63-21.32 8.62-8.5 21.37-8.5h403q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32-8.63 8.5-21.38 8.5H407ZM189-161q-28.05 0-48.02-19Q121-199 121-227.5t19.5-48q19.5-19.5 48-19.5t47.5 19.98q19 19.97 19 48.02 0 27.23-19.39 46.61Q216.23-161 189-161Zm0-252q-28.05 0-48.02-19.5Q121-452 121-480t19.98-47.5Q160.95-547 189-547q27.23 0 46.61 19.5Q255-508 255-480t-19.39 47.5Q216.23-413 189-413Zm-48.5-272.5Q121-705 121-733t19.5-47.5Q160-800 188-800t47.5 19.5Q255-761 255-733t-19.5 47.5Q216-666 188-666t-47.5-19.5Z"/></svg>55-person survey</span>
+    <span class="chip"><svg class="i" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M480-880q20 190 120 290t280 110q-180 20-280 120T480-80q-20-190-120-280T80-480q180-10 280-110t120-290Z"/></svg>
+1 insight</span>
+  </div>
+  <dl class="meta">
+    <div><dt>My role</dt><dd>UX designer</dd></div>
+    <div><dt>Team</dt><dd>4 UX Designers</dd></div>
+    <div><dt>Timeline</dt><dd>2 Months</dd></div>
+    <div><dt>Course</dt><dd>NTU PACE AIUX, Cohort 2</dd></div>
+  </dl>
+</div></div>
+
+<!-- PROCESS -->
+<div class="sheet"><div class="in">
+  <div class="label"><svg class="i" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="m592-127-243-86-188 75q-8 3-15 1.5t-13-5.5q-6-4-9.5-10t-3.5-14v-565q0-13 7.5-23t19.5-15l182-64q5-2 10-2.5t10-.5q5 0 10 .5t10 2.5l243 85 187-75q8-3 15-2t13 5q6 4 9.5 10.5T840-795v572q0 11-7.5 19T814-192l-182 65q-5 2-10 2.5t-10 .5q-5 0-10-.5t-10-2.5Zm-14-68v-505l-196-66v505l196 66Zm60 0 142-47v-512l-142 54v505Zm-458-12 142-54v-505l-142 47v512Zm458-493v505-505Zm-316-66v505-505Z"/></svg>How we worked</div>
+  <h2>Double Diamonds. This page is the first one.</h2>
+  <p class="lead">We followed the Double Diamond. Research is the first half: go wide to collect evidence, then narrow it to one problem worth solving. The build comes in part 2.</p>
+  <div class="dd">
+    <svg width="1200" height="200" viewBox="0 0 1200 200">
+      <polygon points="4,100 299,6 594,100 299,194" fill="#D2F6FF" stroke="#007B8A" stroke-width="2.5"/>
+      <polygon points="606,100 901,6 1196,100 901,194" fill="none" stroke="#C6C6C6" stroke-width="2" stroke-dasharray="7 8"/>
+      <line x1="299" y1="6" x2="299" y2="194" stroke="#007B8A" stroke-width="1.5" stroke-dasharray="3 6"/>
+      <text x="165" y="107" fill="#004E57" font-family="Google Sans" font-size="20" font-weight="500" text-anchor="middle">Discover</text>
+      <text x="445" y="107" fill="#004E57" font-family="Google Sans" font-size="20" font-weight="500" text-anchor="middle">Define</text>
+      <text x="760" y="107" fill="#9A9A9A" font-family="Google Sans" font-size="20" font-weight="500" text-anchor="middle">Develop</text>
+      <text x="1040" y="107" fill="#9A9A9A" font-family="Google Sans" font-size="20" font-weight="500" text-anchor="middle">Deliver</text>
+      <circle cx="600" cy="100" r="9" fill="#fff" stroke="#E74236" stroke-width="4"/>
+    </svg>
+    <div class="ddkey">
+      <div><b>Discover</b><span>Desk research, 4 interviews, a 55-person survey</span></div>
+      <div><b>Define</b><span>Coding, triangulation, one insight, persona, metric</span></div>
+      <div class="later"><b>Develop</b><span>Concepts and prototype, part 2</span></div>
+      <div class="later"><b>Deliver</b><span>Usability tests and final build, part 2</span></div>
+    </div>
+  </div>
+</div></div>
+
+<!-- QUESTION -->
+<div class="sheet"><div class="in">
+  <div class="label"><svg class="i" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M378-329q-108.16 0-183.08-75Q120-479 120-585t75-181q75-75 181.5-75t181 75Q632-691 632-584.85 632-542 618-502q-14 40-42 75l242 240q9 8.56 9 21.78T818-143q-9 9-22.22 9-13.22 0-21.78-9L533-384q-30 26-69.96 40.5Q423.08-329 378-329Zm-1-60q81.25 0 138.13-57.5Q572-504 572-585t-56.87-138.5Q458.25-781 377-781q-82.08 0-139.54 57.5Q180-666 180-585t57.46 138.5Q294.92-389 377-389Z"/></svg>The research question</div>
+  <p class="rq">How do young working professionals plan leisure trips abroad, <b>and where does the process break down?</b></p>
+  <div class="subq">
+    <div><span class="n">1</span><p>How do travellers collect and organise the places they want to visit, and across which tools?</p></div>
+    <div><span class="n">2</span><p>Which steps between saving places and having a day-by-day plan take the most effort, and why?</p></div>
+    <div><span class="n">3</span><p>How do plans made at home hold up once travellers arrive?</p></div>
+  </div>
+  <div class="lesson"><svg class="i" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="m330-311 213-66q14-5 24-15t15-24l66-213q3-8.64-3.5-15.32T629-648l-213 66q-14 5-24 15t-15 24l-66 213q-3 8.64 3.5 15.32T330-311Zm149.76-129q-16.76 0-28.26-11.74-11.5-11.73-11.5-28.5 0-16.76 11.74-28.26 11.73-11.5 28.5-11.5 16.76 0 28.26 11.74 11.5 11.73 11.5 28.5 0 16.76-11.74 28.26-11.73 11.5-28.5 11.5Zm.51 360q-82.74 0-155.5-31.5Q252-143 197.5-197.5t-86-127.34Q80-397.68 80-480.5t31.5-155.66Q143-709 197.5-763t127.34-85.5Q397.68-880 480.5-880t155.66 31.5Q709-817 763-763t85.5 127Q880-563 880-480.27q0 82.74-31.5 155.5Q817-252 763-197.68q-54 54.31-127 86Q563-80 480.27-80Zm.22-60Q622-140 721-239.49q99-99.48 99-241Q820-622 721-721t-240.51-99q-141.52 0-241 99Q140-622 140-480.49q0 141.52 99.49 241 99.48 99.49 241 99.49ZM480-480Z"/></svg><p><b>Course lesson.</b> A good research question is OPEN: objective, precise, exploratory, nuanced. We asked where planning breaks, not whether people want our idea.</p></div>
+
+  <h2 style="margin-top:96px">We wrote seven assumptions down first, then let the data break them.</h2>
+  <div class="verd">
+    <div class="vc"><div class="hd"><span class="badge b-yes">Held</span><span class="cnt">3 of 7</span></div>
+      <div class="it"><b>People save places as map pins</b>31 of 42 planners use Google Maps lists.</div>
+      <div class="it"><b>Pins to a daily plan is hard</b>32 of 42 picked schedules or logistics as a top challenge.</div>
+      <div class="it"><b>An automatic pins-to-plan feature appeals</b>82 to 84% rated it most or very helpful. Caveat: we described our own idea.</div>
+    </div>
+    <div class="vc"><div class="hd"><span class="badge b-weak">Weakened</span><span class="cnt">2 of 7</span></div>
+      <div class="it"><b>Juggling tools is a pain in itself</b>81% use two or more tools, but only 31% call it a problem.</div>
+      <div class="it"><b>Collaboration fixes group planning</b>The pain is real, yet shared boards ranked last at 45%.</div>
+    </div>
+    <div class="vc"><div class="hd"><span class="badge b-unk">Untested</span><span class="cnt">2 of 7</span></div>
+      <div class="it"><b>Saved pins rarely become a plan</b>No question measured it.</div>
+      <div class="it"><b>People would trust a generated plan</b>Interviews hint they resist rigid plans. Part 2 tests this.</div>
+    </div>
+  </div>
+</div></div>
+
+<!-- DESK -->
+<div class="sheet"><div class="in">
+  <div class="label"><svg class="i" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="m330-311 213-66q14-5 24-15t15-24l66-213q3-8.64-3.5-15.32T629-648l-213 66q-14 5-24 15t-15 24l-66 213q-3 8.64 3.5 15.32T330-311Zm149.76-129q-16.76 0-28.26-11.74-11.5-11.73-11.5-28.5 0-16.76 11.74-28.26 11.73-11.5 28.5-11.5 16.76 0 28.26 11.74 11.5 11.73 11.5 28.5 0 16.76-11.74 28.26-11.73 11.5-28.5 11.5Zm.51 360q-82.74 0-155.5-31.5Q252-143 197.5-197.5t-86-127.34Q80-397.68 80-480.5t31.5-155.66Q143-709 197.5-763t127.34-85.5Q397.68-880 480.5-880t155.66 31.5Q709-817 763-763t85.5 127Q880-563 880-480.27q0 82.74-31.5 155.5Q817-252 763-197.68q-54 54.31-127 86Q563-80 480.27-80Zm.22-60Q622-140 721-239.49q99-99.48 99-241Q820-622 721-721t-240.51-99q-141.52 0-241 99Q140-622 140-480.49q0 141.52 99.49 241 99.48 99.49 241 99.49ZM480-480Z"/></svg>Discover: desk research</div>
+  <h2>Planning a trip already takes hours, and AI isn't trusted to help.</h2>
+  <p class="lead">Before talking to anyone, we read what others had measured. It showed the size of the problem and where current tools fall short.</p>
+  <div class="figs">
+    <div class="fg"><div class="hd"><svg class="i" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M480-880q20 190 120 290t280 110q-180 20-280 120T480-80q-20-190-120-280T80-480q180-10 280-110t120-290Z"/></svg>
+Effort</div><div class="n">18 hrs</div><p>spent researching one trip, across about 277 web pages, before booking anything.</p><small>Go City, 2,000 US travellers, 2024. Expedia, Path to Purchase, 2023.</small></div>
+    <div class="fg"><div class="hd"><svg class="i" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M480-880q20 190 120 290t280 110q-180 20-280 120T480-80q-20-190-120-280T80-480q180-10 280-110t120-290Z"/></svg>
+Trust</div><div class="n">37%</div><p>of travellers already plan with AI, but only 17 to 20% trust what it returns.</p><small>Allianz Travel Confidence Index, 2026. Phocuswright, The Trust Economy, 2026.</small></div>
+    <div class="fg"><div class="hd"><svg class="i" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M480-880q20 190 120 290t280 110q-180 20-280 120T480-80q-20-190-120-280T80-480q180-10 280-110t120-290Z"/></svg>
+Accuracy</div><div class="n">1 in 6</div><p>AI planner users were sent to a place that doesn't exist.</p><small>Greetwell, 485 AI users, 2026.</small></div>
+  </div>
+</div></div>
+
+<!-- INTERVIEWS -->
+<div class="sheet"><div class="in">
+  <div class="label"><svg class="i" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M30-240q-12.75 0-21.37-8.63Q0-257.25 0-270v-23q0-38.57 41.5-62.78Q83-380 150.38-380q12.16 0 23.39.5t22.23 2.15q-8 17.35-12 35.17-4 17.81-4 37.18v65H30Zm240 0q-12.75 0-21.37-8.63Q240-257.25 240-270v-35q0-32 17.5-58.5T307-410q32-20 76.5-30t96.5-10q53 0 97.5 10t76.5 30q32 20 49 46.5t17 58.5v35q0 12.75-8.62 21.37Q702.75-240 690-240H270Zm510 0v-65q0-19.86-3.5-37.43T765-377.27q11-1.73 22.17-2.23 11.17-.5 22.83-.5 67.5 0 108.75 23.77T960-293v23q0 12.75-8.62 21.37Q942.75-240 930-240H780Zm-480-60h360v-6q0-37-50.5-60.5T480-390q-79 0-129.5 23.5T300-305v5ZM149.57-410q-28.57 0-49.07-20.56Q80-451.13 80-480q0-29 20.56-49.5Q121.13-550 150-550q29 0 49.5 20.5t20.5 49.93q0 28.57-20.5 49.07T149.57-410Zm660 0q-28.57 0-49.07-20.56Q740-451.13 740-480q0-29 20.56-49.5Q781.13-550 810-550q29 0 49.5 20.5t20.5 49.93q0 28.57-20.5 49.07T809.57-410ZM480-480q-50 0-85-35t-35-85q0-51 35-85.5t85-34.5q51 0 85.5 34.5T600-600q0 50-34.5 85T480-480Zm.35-60Q506-540 523-557.35t17-43Q540-626 522.85-643t-42.5-17q-25.35 0-42.85 17.15t-17.5 42.5q0 25.35 17.35 42.85t43 17.5ZM480-300Zm0-300Z"/></svg>Discover: interviews</div>
+  <h2>Qualitative: Four interviews for the why.</h2>
+  <p class="lead">Each of us ran one semi-structured interview, 30 to 45 minutes, recorded with permission. We kept quotes word for word, because a summary loses the tension an insight comes from.</p>
+  <div class="split">
+    <div>
+      <div class="how">
+        <div class="r"><span class="ic"><svg class="i" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M795-120q-116 0-236.5-56T335-335Q232-438 176-558.5T120-795q0-19.29 12.86-32.14Q145.71-840 165-840h140q14 0 24 10t14 25l26.93 125.64Q372-665 369.5-653.5t-10.73 19.73L259-533q26 44 55 82t64 72q37 38 78 69.5t86 55.5l95-98q10-11 23.15-15 13.15-4 25.85-2l119 26q15 4 25 16.04 10 12.05 10 26.96v135q0 19.29-12.86 32.14Q814.29-120 795-120ZM229-588l81-82-23-110H180q2 42 13.5 88.5T229-588Zm369 363q41 19 89 31t93 14v-107l-103-21-79 83ZM229-588Zm369 363Z"/></svg></span><div><b>Rapport</b><span>Who we are, why we're asking, and that there are no wrong answers.</span></div></div>
+        <div class="r"><span class="ic"><svg class="i" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M378-329q-108.16 0-183.08-75Q120-479 120-585t75-181q75-75 181.5-75t181 75Q632-691 632-584.85 632-542 618-502q-14 40-42 75l242 240q9 8.56 9 21.78T818-143q-9 9-22.22 9-13.22 0-21.78-9L533-384q-30 26-69.96 40.5Q423.08-329 378-329Zm-1-60q81.25 0 138.13-57.5Q572-504 572-585t-56.87-138.5Q458.25-781 377-781q-82.08 0-139.54 57.5Q180-666 180-585t57.46 138.5Q294.92-389 377-389Z"/></svg></span><div><b>Prompt and probe</b><span>Open questions about how they plan, then "what was that like?" and "can you give me an example?"</span></div></div>
+        <div class="r"><span class="ic"><svg class="i" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M480-160q-133 0-226.5-93.5T160-480q0-133 93.5-226.5T480-800q85 0 149 34.5T740-671v-99q0-13 8.5-21.5T770-800q13 0 21.5 8.5T800-770v194q0 13-8.5 21.5T770-546H576q-13 0-21.5-8.5T546-576q0-13 8.5-21.5T576-606h138q-38-60-97-97t-137-37q-109 0-184.5 75.5T220-480q0 109 75.5 184.5T480-220q75 0 140-39.5T717-366q5-11 16.5-16.5t22.5-.5q12 5 16 16.5t-1 23.5q-39 84-117.5 133.5T480-160Z"/></svg></span><div><b>Reflect back</b><span>Summarise what we heard, check we got it right, close.</span></div></div>
+      </div>
+      <div class="ppl">
+        <span class="pp"><i>P1</i>Lead planner, family</span>
+        <span class="pp"><i>P2</i>Lead planner, couple</span>
+        <span class="pp"><i>P3</i>Co-planner</span>
+        <span class="pp"><i>P4</i>Co-planner, with partner</span>
+      </div>
+      <div class="lesson" style="width:auto"><svg class="i" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="m330-311 213-66q14-5 24-15t15-24l66-213q3-8.64-3.5-15.32T629-648l-213 66q-14 5-24 15t-15 24l-66 213q-3 8.64 3.5 15.32T330-311Zm149.76-129q-16.76 0-28.26-11.74-11.5-11.73-11.5-28.5 0-16.76 11.74-28.26 11.73-11.5 28.5-11.5 16.76 0 28.26 11.74 11.5 11.73 11.5 28.5 0 16.76-11.74 28.26-11.73 11.5-28.5 11.5Zm.51 360q-82.74 0-155.5-31.5Q252-143 197.5-197.5t-86-127.34Q80-397.68 80-480.5t31.5-155.66Q143-709 197.5-763t127.34-85.5Q397.68-880 480.5-880t155.66 31.5Q709-817 763-763t85.5 127Q880-563 880-480.27q0 82.74-31.5 155.5Q817-252 763-197.68q-54 54.31-127 86Q563-80 480.27-80Zm.22-60Q622-140 721-239.49q99-99.48 99-241Q820-622 721-721t-240.51-99q-141.52 0-241 99Q140-622 140-480.49q0 141.52 99.49 241 99.48 99.49 241 99.49ZM480-480Z"/></svg><p><b>Course lesson.</b> Ask "what" and "how", not a bare "why". Avoid leading, biased and salesy questions.</p></div>
+    </div>
+    <div class="qs">
+      <div class="q"><blockquote>“I have all these places on Google Maps, but there's no efficient way of organizing them into like a day.”</blockquote><cite>P2, lead planner</cite></div>
+      <div class="q"><blockquote>“At the start we tried to use Excel to plan, and then we both just leave it there.”</blockquote><cite>P4, co-planner</cite></div>
+      <div class="q"><blockquote>“After I put it on the planner sheet, I will need like a double check… the other co-planner's opinion first.”</blockquote><cite>P1, lead planner</cite></div>
+    </div>
+  </div>
+</div></div>
+
+<!-- SURVEY -->
+<div class="sheet"><div class="in">
+  <div class="label"><svg class="i" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M407-198q-12.75 0-21.37-8.68-8.63-8.67-8.63-21.5 0-12.82 8.63-21.32 8.62-8.5 21.37-8.5h403q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32-8.63 8.5-21.38 8.5H407Zm0-252q-12.75 0-21.37-8.68-8.63-8.67-8.63-21.5 0-12.82 8.63-21.32 8.62-8.5 21.37-8.5h403q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32-8.63 8.5-21.38 8.5H407Zm0-253q-12.75 0-21.37-8.68-8.63-8.67-8.63-21.5 0-12.82 8.63-21.32 8.62-8.5 21.37-8.5h403q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32-8.63 8.5-21.38 8.5H407ZM189-161q-28.05 0-48.02-19Q121-199 121-227.5t19.5-48q19.5-19.5 48-19.5t47.5 19.98q19 19.97 19 48.02 0 27.23-19.39 46.61Q216.23-161 189-161Zm0-252q-28.05 0-48.02-19.5Q121-452 121-480t19.98-47.5Q160.95-547 189-547q27.23 0 46.61 19.5Q255-508 255-480t-19.39 47.5Q216.23-413 189-413Zm-48.5-272.5Q121-705 121-733t19.5-47.5Q160-800 188-800t47.5 19.5Q255-761 255-733t-19.5 47.5Q216-666 188-666t-47.5-19.5Z"/></svg>Discover: survey</div>
+  <h2>Quantitative: A 55-person survey for the scale.</h2>
+  <p class="lead">Scoped with the Lean Survey Canvas and run from 16 to 22 September 2026. It branched on planning role, so only people who plan answered the planning questions.</p>
+  <div class="stop">
+    <svg width="560" height="180" viewBox="0 0 600 190">
+      <path d="M120 95 C 170 95 170 38 220 38" fill="none" stroke="#007B8A" stroke-width="2.5"/>
+      <path d="M120 95 C 170 95 170 152 220 152" fill="none" stroke="#A8DEE7" stroke-width="2.5"/>
+      <path d="M380 38 C 430 38 430 95 480 95" fill="none" stroke="#007B8A" stroke-width="2.5"/>
+      <path d="M380 152 C 430 152 430 95 480 95" fill="none" stroke="#A8DEE7" stroke-width="2.5"/>
+      <rect x="0" y="65" width="120" height="60" rx="14" fill="#004E57"/>
+      <text x="60" y="94" fill="#fff" font-family="Google Sans" font-size="24" font-weight="500" text-anchor="middle">55</text>
+      <text x="60" y="113" fill="#D2F6FF" font-family="Google Sans" font-size="12" text-anchor="middle">respondents</text>
+      <rect x="220" y="8" width="160" height="60" rx="14" fill="#007B8A"/>
+      <text x="300" y="37" fill="#fff" font-family="Google Sans" font-size="21" font-weight="500" text-anchor="middle">42 active</text>
+      <text x="300" y="55" fill="#D2F6FF" font-family="Google Sans" font-size="12" text-anchor="middle">lead and co-planners</text>
+      <rect x="220" y="122" width="160" height="60" rx="14" fill="#D2F6FF"/>
+      <text x="300" y="151" fill="#004E57" font-family="Google Sans" font-size="21" font-weight="500" text-anchor="middle">13 passive</text>
+      <text x="300" y="169" fill="#004E57" font-family="Google Sans" font-size="12" text-anchor="middle">asked why they don't plan</text>
+      <rect x="480" y="65" width="120" height="60" rx="14" fill="#F0F0F0"/>
+      <text x="540" y="94" fill="#1E1E1E" font-family="Google Sans" font-size="20" font-weight="500" text-anchor="middle">All 55</text>
+      <text x="540" y="113" fill="#5E5E5E" font-family="Google Sans" font-size="12" text-anchor="middle">rate 5 ideas</text>
+    </svg>
+    <p class="callout">Most people save in Maps, then rebuild the plan somewhere else. <b>52% keep a spreadsheet next to their Maps list.</b></p>
+  </div>
+  <div class="charts">
+    <div class="ch"><h3>Where places get organised</h3><p class="s">Active planners, pick any, n = 42</p>
+      <div class="bars">
+        <div class="br hi"><span class="l">Google Maps saved lists</span><span class="v">74%</span><span class="t" style="width:73.8%"></span></div>
+        <div class="br hi"><span class="l">Spreadsheet or doc</span><span class="v">60%</span><span class="t" style="width:59.5%"></span></div>
+        <div class="br"><span class="l">Links and bookmarks</span><span class="v">31%</span><span class="t" style="width:31%"></span></div>
+        <div class="br"><span class="l">Another planning app</span><span class="v">26%</span><span class="t" style="width:26.2%"></span></div>
+        <div class="br"><span class="l">Notes or messaging</span><span class="v">21%</span><span class="t" style="width:21.4%"></span></div>
+      </div>
+    </div>
+    <div class="ch"><h3>The hardest part of planning</h3><p class="s">Active planners, pick up to 3, n = 42</p>
+      <div class="bars">
+        <div class="br hi"><span class="l">Logistics and transport</span><span class="v">55%</span><span class="t" style="width:54.8%"></span></div>
+        <div class="br hi"><span class="l">Daily schedules and timing</span><span class="v">52%</span><span class="t" style="width:52.4%"></span></div>
+        <div class="br"><span class="l">Balancing group preferences</span><span class="v">52%</span><span class="t" style="width:52.4%"></span></div>
+        <div class="br"><span class="l">Choosing where to go</span><span class="v">38%</span><span class="t" style="width:38.1%"></span></div>
+        <div class="br"><span class="l">Keeping information organised</span><span class="v">31%</span><span class="t" style="width:31%"></span></div>
+      </div>
+      <p class="take">Choosing where to go comes fourth. Fitting places into a day is the hard part.</p>
+    </div>
+  </div>
+  <div class="lk">
+    <h3 style="font-size:19px">How helpful would each idea be?</h3><p class="s mute" style="font-size:14px">Everyone, n = 55. Share rating it most or very helpful.</p>
+    <div style="margin-top:18px">
+      <div class="lr"><span class="l">Pin organiser</span><span class="st"><span class="k1" style="flex:24">24</span><span class="k2" style="flex:22">22</span><span class="k3" style="flex:7">7</span><span class="k4" style="flex:2"></span></span><span class="v">84%</span></div>
+      <div class="lr"><span class="l">Day-by-day scheduler</span><span class="st"><span class="k1" style="flex:20">20</span><span class="k2" style="flex:25">25</span><span class="k3" style="flex:6">6</span><span class="k4" style="flex:3"></span><span class="k5" style="flex:1"></span></span><span class="v">82%</span></div>
+      <div class="lr"><span class="l">Route optimiser</span><span class="st"><span class="k1" style="flex:21">21</span><span class="k2" style="flex:23">23</span><span class="k3" style="flex:7">7</span><span class="k4" style="flex:2"></span><span class="k5" style="flex:2"></span></span><span class="v">80%</span></div>
+      <div class="lr"><span class="l">Venue recommender</span><span class="st"><span class="k1" style="flex:14">14</span><span class="k2" style="flex:18">18</span><span class="k3" style="flex:14">14</span><span class="k4" style="flex:8">8</span><span class="k5" style="flex:1"></span></span><span class="v">58%</span></div>
+      <div class="lr"><span class="l">Shared group board</span><span class="st"><span class="k1" style="flex:8">8</span><span class="k2" style="flex:17">17</span><span class="k3" style="flex:15">15</span><span class="k4" style="flex:11">11</span><span class="k5" style="flex:4">4</span></span><span class="v">45%</span></div>
+    </div>
+    <div class="key"><span><i class="k1"></i>Most</span><span><i class="k2"></i>Very</span><span><i class="k3"></i>Moderately</span><span><i class="k4"></i>Somewhat</span><span><i class="k5"></i>Least</span></div>
+    <p class="take" style="max-width:700px">These measure how good an idea sounds, not whether people would use it. The signal is the gap: ideas built on saved pins beat group and discovery ideas by more than 20 points.</p>
+  </div>
+</div></div>
+
+<!-- DEFINE -->
+<div class="sheet"><div class="in">
+  <div class="label"><svg class="i" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M380-490h184v49q0 10 9.5 14t16.5-3l69-69q9-9 9-21.5t-9-21.5l-69-69q-7-7-16.5-3t-9.5 14v50H350q-13 0-21.5 8.5T320-520v130q0 13 8.5 21.5T350-360q13 0 21.5-8.5T380-390v-100ZM480-77q-12 0-23.5-4T437-93L93-437q-8-8-12-19.5T77-480q0-12 4-23.5T93-523l344-344q8-8 19.5-12t23.5-4q12 0 23.5 4t19.5 12l344 344q8 8 12 19.5t4 23.5q0 12-4 23.5T867-437L523-93q-8 8-19.5 12T480-77Z"/></svg>Define: synthesis</div>
+  <h2>Thematic Analysis: We coded the interviews before we opened the survey.</h2>
+  <p class="lead">The research questions came in late, so the themes stayed close to what people actually said. Then each theme was tested against the survey numbers.</p>
+  <div class="funnel">
+    <div class="fn"><div class="n">275</div><b>Excerpts</b><span>marked in transcripts</span></div>
+    <div class="fn"><div class="n">192</div><b>Codes</b><span>grouped by topic</span></div>
+    <div class="fn"><div class="n">7</div><b>Themes</b><span>mapped to the questions</span></div>
+    <div class="fn"><div class="n">1</div><b>Insight</b><span>backed by every method</span></div>
+  </div>
+  <div class="themes">
+    <div class="th"><span class="badge b-yes">Confirmed by the survey</span>
+      <div class="it"><b>Saved places to a daily plan is manual work</b>76% chose schedules or logistics.</div>
+      <div class="it"><b>Saving is easy, places end up scattered</b>81% use two or more methods.</div>
+    </div>
+    <div class="th"><span class="badge b-part">Partly confirmed</span>
+      <div class="it"><b>Planning depends on who you travel with</b>Roles vary, and groups are hard for 52%.</div>
+      <div class="it"><b>Inspiration first, checking after</b>71% use social media to find places.</div>
+      <div class="it"><b>Planning takes too much effort</b>Passive planners cite overload and time.</div>
+    </div>
+    <div class="th"><span class="badge b-unk">Not tested</span>
+      <div class="it"><b>A loose plan with room to flex</b>No survey question.</div>
+      <div class="it"><b>Plans break on the trip</b>Only 5 open-text mentions.</div>
+    </div>
+  </div>
+</div></div>
+
+<!-- INSIGHT -->
+<div class="insight"><div class="in">
+  <div class="label"><svg class="i" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M480-880q20 190 120 290t280 110q-180 20-280 120T480-80q-20-190-120-280T80-480q180-10 280-110t120-290Z"/></svg>
+The insight</div>
+  <p class="state">Travellers don't need more places. They need help turning what they <b>already saved</b> into a plan they can walk.</p>
+  <p class="sub">Most travel tools, AI planners included, compete on discovery. Our data says discovery is the easy part. Nobody helps put saved places in order.</p>
+</div></div>
+
+<!-- FINDINGS -->
+<div class="sheet"><div class="in">
+  <div class="label"><svg class="i" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M407-198q-12.75 0-21.37-8.68-8.63-8.67-8.63-21.5 0-12.82 8.63-21.32 8.62-8.5 21.37-8.5h403q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32-8.63 8.5-21.38 8.5H407Zm0-252q-12.75 0-21.37-8.68-8.63-8.67-8.63-21.5 0-12.82 8.63-21.32 8.62-8.5 21.37-8.5h403q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32-8.63 8.5-21.38 8.5H407Zm0-253q-12.75 0-21.37-8.68-8.63-8.67-8.63-21.5 0-12.82 8.63-21.32 8.62-8.5 21.37-8.5h403q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32-8.63 8.5-21.38 8.5H407ZM189-161q-28.05 0-48.02-19Q121-199 121-227.5t19.5-48q19.5-19.5 48-19.5t47.5 19.98q19 19.97 19 48.02 0 27.23-19.39 46.61Q216.23-161 189-161Zm0-252q-28.05 0-48.02-19.5Q121-452 121-480t19.98-47.5Q160.95-547 189-547q27.23 0 46.61 19.5Q255-508 255-480t-19.39 47.5Q216.23-413 189-413Zm-48.5-272.5Q121-705 121-733t19.5-47.5Q160-800 188-800t47.5 19.5Q255-761 255-733t-19.5 47.5Q216-666 188-666t-47.5-19.5Z"/></svg>Evidence</div>
+  <h2 style="margin-bottom:40px">Five findings behind it, strongest first.</h2>
+  <div class="fds">
+    <div class="fd"><span class="n">1</span><div><div class="hd"><h3>Finding places isn't hard. Fitting them into a day is.</h3><span class="badge b-yes">High confidence</span></div>
+      <div class="cols"><div><b>Survey</b>83% use tools for recommendations, yet only 38% find choosing hard. 76% struggle with logistics or schedules.</div><div><b>Interviews</b>“There's no efficient way of organizing them into like a day.” P2</div><div><b>So we should</b>Put the effort into grouping, timing and travel between places, not more discovery.</div></div></div></div>
+    <div class="fd"><span class="n">2</span><div><div class="hd"><h3>Pins are where places are saved. The plan lives in a spreadsheet.</h3><span class="badge b-part">Medium</span></div>
+      <div class="cols"><div><b>Survey</b>74% use Maps lists, 60% a spreadsheet, 52% both for the same trip.</div><div><b>Interviews</b>“…rather than me sorting it out manually in the Excel sheet.” P1</div><div><b>So we should</b>Do what the sheet does: show the whole trip, reorder easily, share it.</div></div></div></div>
+    <div class="fd"><span class="n">3</span><div><div class="hd"><h3>Groups that struggle to agree don't want a shared board.</h3><span class="badge b-weak">Medium to low</span></div>
+      <div class="cols"><div><b>Survey</b>Group preferences are hard for 52%, yet the shared board scored no higher among them (50% vs 45%).</div><div><b>Interviews</b>The friction is agreeing on choices, not seeing the plan. P1 checks with the co-planner first.</div><div><b>So we should</b>Treat a generated plan as a first draft for the group to edit, not a final answer.</div></div></div></div>
+    <div class="fd"><span class="n">4</span><div><div class="hd"><h3>Spreadsheet planners are less keen on automation.</h3><span class="badge b-weak">Low</span></div>
+      <div class="cols"><div><b>Survey</b>Scheduler rated helpful by 80% of spreadsheet users vs 94% of others. Small groups, not tested for significance.</div><div><b>Interviews</b>P3, on switching between Maps and Sheets: “I'm okay with it.”</div><div><b>So we should</b>Keep users in control of edits, and test import and export before assuming they'll switch.</div></div></div></div>
+    <div class="fd"><span class="n">5</span><div><div class="hd"><h3>Passive planners avoid the effort, not the plan.</h3><span class="badge b-weak">Low</span></div>
+      <div class="cols"><div><b>Survey</b>Of 13 passive planners, 8 lack interest and 5 feel overloaded. Still, 11 of them rate the pin organiser highly.</div><div><b>Interviews</b>“There's this inertia of start going into it.” P2</div><div><b>So we should</b>Check whether they save pins at all before counting them as users.</div></div></div></div>
+  </div>
+  <div class="lesson"><svg class="i" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="m330-311 213-66q14-5 24-15t15-24l66-213q3-8.64-3.5-15.32T629-648l-213 66q-14 5-24 15t-15 24l-66 213q-3 8.64 3.5 15.32T330-311Zm149.76-129q-16.76 0-28.26-11.74-11.5-11.73-11.5-28.5 0-16.76 11.74-28.26 11.73-11.5 28.5-11.5 16.76 0 28.26 11.74 11.5 11.73 11.5 28.5 0 16.76-11.74 28.26-11.73 11.5-28.5 11.5Zm.51 360q-82.74 0-155.5-31.5Q252-143 197.5-197.5t-86-127.34Q80-397.68 80-480.5t31.5-155.66Q143-709 197.5-763t127.34-85.5Q397.68-880 480.5-880t155.66 31.5Q709-817 763-763t85.5 127Q880-563 880-480.27q0 82.74-31.5 155.5Q817-252 763-197.68q-54 54.31-127 86Q563-80 480.27-80Zm.22-60Q622-140 721-239.49q99-99.48 99-241Q820-622 721-721t-240.51-99q-141.52 0-241 99Q140-622 140-480.49q0 141.52 99.49 241 99.48 99.49 241 99.49ZM480-480Z"/></svg><p><b>Course lesson.</b> A finding says what happened. An insight says why, and it should challenge an assumption.</p></div>
+</div></div>
+
+<!-- PERSONA -->
+<div class="sheet"><div class="in">
+  <div class="label"><svg class="i" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M30-240q-12.75 0-21.37-8.63Q0-257.25 0-270v-23q0-38.57 41.5-62.78Q83-380 150.38-380q12.16 0 23.39.5t22.23 2.15q-8 17.35-12 35.17-4 17.81-4 37.18v65H30Zm240 0q-12.75 0-21.37-8.63Q240-257.25 240-270v-35q0-32 17.5-58.5T307-410q32-20 76.5-30t96.5-10q53 0 97.5 10t76.5 30q32 20 49 46.5t17 58.5v35q0 12.75-8.62 21.37Q702.75-240 690-240H270Zm510 0v-65q0-19.86-3.5-37.43T765-377.27q11-1.73 22.17-2.23 11.17-.5 22.83-.5 67.5 0 108.75 23.77T960-293v23q0 12.75-8.62 21.37Q942.75-240 930-240H780Zm-480-60h360v-6q0-37-50.5-60.5T480-390q-79 0-129.5 23.5T300-305v5ZM149.57-410q-28.57 0-49.07-20.56Q80-451.13 80-480q0-29 20.56-49.5Q121.13-550 150-550q29 0 49.5 20.5t20.5 49.93q0 28.57-20.5 49.07T149.57-410Zm660 0q-28.57 0-49.07-20.56Q740-451.13 740-480q0-29 20.56-49.5Q781.13-550 810-550q29 0 49.5 20.5t20.5 49.93q0 28.57-20.5 49.07T809.57-410ZM480-480q-50 0-85-35t-35-85q0-51 35-85.5t85-34.5q51 0 85.5 34.5T600-600q0 50-34.5 85T480-480Zm.35-60Q506-540 523-557.35t17-43Q540-626 522.85-643t-42.5-17q-25.35 0-42.85 17.15t-17.5 42.5q0 25.35 17.35 42.85t43 17.5ZM480-300Zm0-300Z"/></svg>Define: persona and journey</div>
+  <h2>Eric already knows where he wants to go.</h2>
+  <p class="lead">A composite of our four interviews, checked against the survey. Every detail traces back to the data.</p>
+  <div class="pers">
+    <img src="img/eric-1.jpg" alt="Eric at his desk late at night">
+    <div>
+      <p class="nm">Eric, 29</p>
+      <p class="rl">Senior portfolio manager, Singapore</p>
+      <dl>
+        <dt>The trip</dt><dd>A getaway with his partner of seven years. He plans to propose. Three months out.</dd>
+        <dt>The tension</dt><dd>A full work calendar and a long list of saved pins. He doesn't want to spend every evening turning them into a plan.</dd>
+      </dl>
+      <p class="say">“I know where we want to go. Why is organising it so hard?”</p>
+    </div>
+  </div>
+  <div class="duo">
+    <div><img src="img/eric-2.jpg" alt="Saving pins"><b>Saving is the easy part</b><span>Blogs, Instagram and Maps open. Pins go in without effort.</span></div>
+    <div><img src="img/eric-3.jpg" alt="Organising in a spreadsheet"><b>Organising is where it breaks</b><span>A few days later, everything he saved has to be rebuilt by hand.</span></div>
+  </div>
+  <div class="jr">
+    <h3>Five jobs, four tools. One step has no owner.</h3>
+    <div class="steps">
+      <div class="sp"><b>Save</b><span>Google Maps</span></div>
+      <div class="sp low"><b>Organise</b><span>Sheets, notes</span></div>
+      <div class="sp"><b>Discuss</b><span>WhatsApp</span></div>
+      <div class="sp"><b>Book</b><span>Booking apps</span></div>
+      <div class="sp"><b>Check</b><span>Maps again</span></div>
+    </div>
+    <svg width="1200" height="100" viewBox="0 0 1200 100" style="display:block;margin-top:8px">
+      <path d="M118 18 C 230 18, 250 84, 358 86 S 490 40, 598 38 S 760 22, 838 24 S 990 46, 1078 42" fill="none" stroke="#007B8A" stroke-width="2.5"/>
+      <circle cx="118" cy="18" r="6" fill="#007B8A"/><circle cx="358" cy="86" r="7" fill="#C03630"/><circle cx="598" cy="38" r="6" fill="#007B8A"/><circle cx="838" cy="24" r="6" fill="#007B8A"/><circle cx="1078" cy="42" r="6" fill="#007B8A"/>
+    </svg>
+  </div>
+  <div class="hmw">
+    <div class="label"><svg class="i" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M180-180h44l472-471-44-44-472 471v44Zm-30 60q-13 0-21.5-8.5T120-150v-73q0-12 5-23.5t13-19.5l557-556q8-8 19-12.5t23-4.5q11 0 22 4.5t20 12.5l44 44q9 9 13 20t4 22q0 11-4.5 22.5T823-694L266-138q-8 8-19.5 13t-23.5 5h-73Zm629-617-41-41 41 41Zm-105 64-22-22 44 44-22-22Z"/></svg>How Might We</div>
+    <p class="q">help active planners turn the places they’ve already saved into a realistic day-by-day plan they can still shape, without rebuilding it in a spreadsheet?</p>
+  </div>
+</div></div>
+
+<!-- METRIC + LIMITS -->
+<div class="sheet"><div class="in">
+  <div class="label"><svg class="i" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M380-490h184v49q0 10 9.5 14t16.5-3l69-69q9-9 9-21.5t-9-21.5l-69-69q-7-7-16.5-3t-9.5 14v50H350q-13 0-21.5 8.5T320-520v130q0 13 8.5 21.5T350-360q13 0 21.5-8.5T380-390v-100ZM480-77q-12 0-23.5-4T437-93L93-437q-8-8-12-19.5T77-480q0-12 4-23.5T93-523l344-344q8-8 19.5-12t23.5-4q12 0 23.5 4t19.5 12l344 344q8 8 12 19.5t4 23.5q0 12-4 23.5T867-437L523-93q-8 8-19.5 12T480-77Z"/></svg>Success and limits</div>
+  <h2>How we'd know it worked, and what we can't claim.</h2>
+  <div class="two">
+    <div>
+      <div class="north">
+        <span class="badge b-part">Primary metric</span>
+        <p class="nm">Plan completion rate</p>
+        <p>The share of trips with several saved places that reach a finished day-by-day plan inside Maps.</p>
+        <div class="guard"><svg class="i" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M480-281q14 0 24.5-10.5T515-316q0-14-10.5-24.5T480-351q-14 0-24.5 10.5T445-316q0 14 10.5 24.5T480-281Zm21.5-152.5Q510-442 510-455v-203q0-13-8.5-21.5T480-688q-13 0-21.5 8.5T450-658v203q0 13 8.5 21.5T480-425q13 0 21.5-8.5ZM355-120q-12 0-23.5-5T312-138L138-312q-8-8-13-19.5t-5-23.5v-250q0-12 5-23.5t13-19.5l174-174q8-8 19.5-13t23.5-5h250q12 0 23.5 5t19.5 13l174 174q8 8 13 19.5t5 23.5v250q0 12-5 23.5T822-312L648-138q-8 8-19.5 13t-23.5 5H355Zm0-60h250l175-175v-250L605-780H355L180-605v250l175 175Zm125-300Z"/></svg><span><b>Guardrail.</b> A short session with no plan is someone giving up, not efficiency. Time saved only counts when a plan is finished.</span></div>
+      </div>
+      <div class="sup">
+        <div class="r"><span class="ic"><svg class="i" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M528-248.18q-28-28.19-28-69Q500-358 528.18-386q28.19-28 69-28Q638-414 666-385.82q28 28.19 28 69Q694-276 665.82-248q-28.19 28-69 28Q556-220 528-248.18ZM180-80q-24 0-42-18t-18-42v-620q0-24 18-42t42-18h65v-28q0-13.6 9-22.8 9-9.2 23.02-9.2t23.5 9.2Q310-861.6 310-848v28h340v-28q0-13.6 9-22.8 9-9.2 23.02-9.2t23.5 9.2Q715-861.6 715-848v28h65q24 0 42 18t18 42v620q0 24-18 42t-42 18H180Zm0-60h600v-430H180v430Zm0-490h600v-130H180v130Zm0 0v-130 130Z"/></svg></span><div><b>Time to first day</b><span>From opening a saved list to one complete day.</span></div></div>
+        <div class="r"><span class="ic"><svg class="i" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="m592-127-243-86-188 75q-8 3-15 1.5t-13-5.5q-6-4-9.5-10t-3.5-14v-565q0-13 7.5-23t19.5-15l182-64q5-2 10-2.5t10-.5q5 0 10 .5t10 2.5l243 85 187-75q8-3 15-2t13 5q6 4 9.5 10.5T840-795v572q0 11-7.5 19T814-192l-182 65q-5 2-10 2.5t-10 .5q-5 0-10-.5t-10-2.5Zm-14-68v-505l-196-66v505l196 66Zm60 0 142-47v-512l-142 54v505Zm-458-12 142-54v-505l-142 47v512Zm458-493v505-505Zm-316-66v505-505Z"/></svg></span><div><b>One tool, not two</b><span>Planners who stop opening a spreadsheet. 52% use both today.</span></div></div>
+        <div class="r"><span class="ic"><svg class="i" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="m480-240-196 84q-30 13-57-5t-27-50v-574q0-24 18-42t42-18h440q24 0 42 18t18 42v574q0 32-27 50t-57 5l-196-84Z"/></svg></span><div><b>Lists converted</b><span>Saved lists that become a plan at all.</span></div></div>
+      </div>
+    </div>
+    <div>
+      <h3>What this research can't claim</h3>
+      <div class="cant" style="margin-top:16px">
+        <div class="r"><svg class="i" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M480-281q14 0 24.5-10.5T515-316q0-14-10.5-24.5T480-351q-14 0-24.5 10.5T445-316q0 14 10.5 24.5T480-281Zm21.5-152.5Q510-442 510-455v-203q0-13-8.5-21.5T480-688q-13 0-21.5 8.5T450-658v203q0 13 8.5 21.5T480-425q13 0 21.5-8.5ZM355-120q-12 0-23.5-5T312-138L138-312q-8-8-13-19.5t-5-23.5v-250q0-12 5-23.5t13-19.5l174-174q8-8 19.5-13t23.5-5h250q12 0 23.5 5t19.5 13l174 174q8 8 13 19.5t5 23.5v250q0 12-5 23.5T822-312L648-138q-8 8-19.5 13t-23.5 5H355Zm0-60h250l175-175v-250L605-780H355L180-605v250l175 175Zm125-300Z"/></svg><span>That 55 people from our own networks represent all travellers.</span></div>
+        <div class="r"><svg class="i" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M480-281q14 0 24.5-10.5T515-316q0-14-10.5-24.5T480-351q-14 0-24.5 10.5T445-316q0 14 10.5 24.5T480-281Zm21.5-152.5Q510-442 510-455v-203q0-13-8.5-21.5T480-688q-13 0-21.5 8.5T450-658v203q0 13 8.5 21.5T480-425q13 0 21.5-8.5ZM355-120q-12 0-23.5-5T312-138L138-312q-8-8-13-19.5t-5-23.5v-250q0-12 5-23.5t13-19.5l174-174q8-8 19.5-13t23.5-5h250q12 0 23.5 5t19.5 13l174 174q8 8 13 19.5t5 23.5v250q0 12-5 23.5T822-312L648-138q-8 8-19.5 13t-23.5 5H355Zm0-60h250l175-175v-250L605-780H355L180-605v250l175 175Zm125-300Z"/></svg><span>That differences between groups are significant. None were tested.</span></div>
+        <div class="r"><svg class="i" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M480-281q14 0 24.5-10.5T515-316q0-14-10.5-24.5T480-351q-14 0-24.5 10.5T445-316q0 14 10.5 24.5T480-281Zm21.5-152.5Q510-442 510-455v-203q0-13-8.5-21.5T480-688q-13 0-21.5 8.5T450-658v203q0 13 8.5 21.5T480-425q13 0 21.5-8.5ZM355-120q-12 0-23.5-5T312-138L138-312q-8-8-13-19.5t-5-23.5v-250q0-12 5-23.5t13-19.5l174-174q8-8 19.5-13t23.5-5h250q12 0 23.5 5t19.5 13l174 174q8 8 13 19.5t5 23.5v250q0 12-5 23.5T822-312L648-138q-8 8-19.5 13t-23.5 5H355Zm0-60h250l175-175v-250L605-780H355L180-605v250l175 175Zm125-300Z"/></svg><span>That people would adopt, or pay for, the feature.</span></div>
+        <div class="r"><svg class="i" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M480-281q14 0 24.5-10.5T515-316q0-14-10.5-24.5T480-351q-14 0-24.5 10.5T445-316q0 14 10.5 24.5T480-281Zm21.5-152.5Q510-442 510-455v-203q0-13-8.5-21.5T480-688q-13 0-21.5 8.5T450-658v203q0 13 8.5 21.5T480-425q13 0 21.5-8.5ZM355-120q-12 0-23.5-5T312-138L138-312q-8-8-13-19.5t-5-23.5v-250q0-12 5-23.5t13-19.5l174-174q8-8 19.5-13t23.5-5h250q12 0 23.5 5t19.5 13l174 174q8 8 13 19.5t5 23.5v250q0 12-5 23.5T822-312L648-138q-8 8-19.5 13t-23.5 5H355Zm0-60h250l175-175v-250L605-780H355L180-605v250l175 175Zm125-300Z"/></svg><span>Anything about what happens during the trip.</span></div>
+      </div>
+      <div class="risk"><h3>Two risks we hand to part 2</h3><p>Do saved pins really pile up unused? Will people trust a plan made for them? The concept depends on both, and the prototype tests are built to answer them.</p></div>
+    </div>
+  </div>
+</div></div>
+
+<!-- NEXT -->
+<div class="next"><div class="in">
+  <div>
+    <div class="label"><svg class="i" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M380-490h184v49q0 10 9.5 14t16.5-3l69-69q9-9 9-21.5t-9-21.5l-69-69q-7-7-16.5-3t-9.5 14v50H350q-13 0-21.5 8.5T320-520v130q0 13 8.5 21.5T350-360q13 0 21.5-8.5T380-390v-100ZM480-77q-12 0-23.5-4T437-93L93-437q-8-8-12-19.5T77-480q0-12 4-23.5T93-523l344-344q8-8 19.5-12t23.5-4q12 0 23.5 4t19.5 12l344 344q8 8 12 19.5t4 23.5q0 12-4 23.5T867-437L523-93q-8 8-19.5 12T480-77Z"/></svg>Next</div>
+    <h2>Part 2: from insight to a plan you can walk.</h2>
+    <p class="s">Develop and Deliver. Concepts, the Google Plan prototype, usability tests and what we'd ship.</p>
+  </div>
+  <span class="pill">Coming soon</span>
+</div></div>
+<footer class="foot">
+  <div class="in top">
+    <p class="quote">“I know where we want to go. Why is organising it so hard?”</p>
+    <div>
+      <p class="eyebrow">Team 5</p>
+      <div class="team"><span class="tchip sel">Feryanto</span><span class="tchip">Joshua</span><span class="tchip">Hazel</span><span class="tchip">Cerlyn</span></div>
+      <p class="fp">Google Plan is a student concept, not affiliated with Google. Participants are anonymised, and persona images are AI-generated.</p>
+    </div>
+  </div>
+  <div class="base"><div class="in"><span>NTU PACE AIUX, Cohort 2</span><span>Feryanto · 2026</span></div></div>
+</footer>
+
+</div>
+</body>
+</html>

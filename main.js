@@ -250,21 +250,29 @@
 
 
 // Flip cards: the back holds a motion clip; play it only while the card is turned over.
+// The card is either a link (mindline: a click opens the case study) or a plain container holding
+// its own links (Google Plan: a click on the cover turns the page, the links on it open things).
 document.querySelectorAll('.cover-flip').forEach((cover) => {
-  const link = cover.closest('.project-link');
+  const card = cover.closest('.project-link');
   const video = cover.querySelector('video');
-  if (!link || !video) return;
+  if (!card || !video) return;
   const play = () => { video.play().catch(() => {}); };
   const stop = () => { video.pause(); video.currentTime = 0; };
-  link.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') play(); });
-  link.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && !link.classList.contains('is-flipped') && !link.matches(':focus-visible')) stop(); });
-  link.addEventListener('focus', () => link.matches(':focus-visible') && play());
-  link.addEventListener('blur', () => { link.classList.remove('is-flipped'); stop(); });
-  // No case study yet (href="#"): a click or tap turns the card over instead of jumping to the top.
-  link.addEventListener('click', (e) => {
-    if (link.getAttribute('href') !== '#') return;
+  const held = () => card.classList.contains('is-flipped') || card.matches(':focus-visible, :focus-within');
+  card.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') play(); });
+  card.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && !held()) stop(); });
+  card.addEventListener('focusin', () => { if (card.tagName !== 'A' || card.matches(':focus-visible')) play(); });
+  card.addEventListener('focusout', (e) => {
+    if (card.contains(e.relatedTarget)) return;
+    card.classList.remove('is-flipped');
+    if (!card.matches(':hover')) stop();
+  });
+  card.addEventListener('click', (e) => {
+    if (card.tagName === 'A' && card.getAttribute('href') !== '#') return; // the card itself is the link
+    const hit = e.target.closest('a, button');
+    if (hit && hit !== card) return; // a link on the page handles itself
     e.preventDefault();
-    link.classList.toggle('is-flipped') ? play() : stop();
+    card.classList.toggle('is-flipped') ? play() : stop();
   });
 });
 
@@ -272,7 +280,7 @@ document.querySelectorAll('.cover-flip').forEach((cover) => {
 // portfolio (dimmed behind). The URL gets a #hash (#mindline), so Back closes it, Forward and a
 // shared link reopen it; a pushed path would make the page's relative URLs resolve wrongly.
 (() => {
-  const links = document.querySelectorAll('.project-link[href]:not([href="#"])');
+  const links = document.querySelectorAll('a[data-sheet]');
   if (!links.length) return;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const behind = [...document.querySelectorAll('body > header, body > main, body > footer')];
@@ -308,7 +316,7 @@ document.querySelectorAll('.cover-flip').forEach((cover) => {
   async function open(link, push = true) {
     if (opening || !sheet.hidden) return;
     opening = true;
-    const name = link.querySelector('h3')?.textContent.trim() || 'Case study';
+    const name = link.dataset.title || link.querySelector('h3')?.textContent.trim() || 'Case study';
     opener = link;
     title.textContent = name;
     sheet.setAttribute('aria-label', name);
