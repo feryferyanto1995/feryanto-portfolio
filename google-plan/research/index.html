@@ -242,6 +242,8 @@ h3{font:500 22px/28px var(--f)}
 .fine{width:1200px;margin:28px auto 16px;display:flex;justify-content:space-between;font:400 13px/18px var(--f);color:var(--mute)}
 
 /* ---- web: responsive ---- */
+.tabs a.tab{text-decoration:none}
+.tabs a.tab:hover{color:var(--teal-text)}
 .page{width:auto}
 .in{width:auto;max-width:1200px;margin:0 auto;padding:0 32px;box-sizing:content-box}
 .sheet,.insight,.next{width:auto;max-width:1392px;margin:12px 12px 0}
@@ -324,7 +326,7 @@ h1{font-size:clamp(48px,6.2vw,88px);line-height:1.05}
 
 <div class="bar"><div class="in">
   <div class="brand"><span class="mk"><svg class="i" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="m592-127-243-86-188 75q-8 3-15 1.5t-13-5.5q-6-4-9.5-10t-3.5-14v-565q0-13 7.5-23t19.5-15l182-64q5-2 10-2.5t10-.5q5 0 10 .5t10 2.5l243 85 187-75q8-3 15-2t13 5q6 4 9.5 10.5T840-795v572q0 11-7.5 19T814-192l-182 65q-5 2-10 2.5t-10 .5q-5 0-10-.5t-10-2.5Zm-14-68v-505l-196-66v505l196 66Zm60 0 142-47v-512l-142 54v505Zm-458-12 142-54v-505l-142 47v512Zm458-493v505-505Zm-316-66v505-505Z"/></svg></span>Google Plan</div>
-  <div class="tabs"><span class="tab on">Research</span><span class="tab">Solution <span class="b">Part 2</span></span></div>
+  <div class="tabs"><span class="tab on">Research</span><a class="tab" href="../solution/">Solution <span class="b">Part 2</span></a></div>
   <a class="home" href="../../#work"><svg viewBox="0 0 22 14" width="18" height="12" aria-hidden="true"><path d="M21 7H2M8 1 2 7l6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="lg">Back to portfolio</span><span class="sm">Portfolio</span></a>
 </div></div>
 
@@ -641,7 +643,7 @@ The insight</div>
     <h2>Part 2: from insight to a plan you can walk.</h2>
     <p class="s">Develop and Deliver. Concepts, the Google Plan prototype, usability tests and what we'd ship.</p>
   </div>
-  <span class="pill">Coming soon</span>
+  <a class="pill" href="../solution/" style="text-decoration:none">Read part 2</a>
 </div></div>
 <footer class="foot">
   <div class="in top">

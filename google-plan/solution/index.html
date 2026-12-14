@@ -1,0 +1,902 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700&family=Patrick+Hand&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Google Plan, part 2: Solution | Feryanto</title>
+<meta name="description" content="UX case study, part 2: Google Plan turns places saved in Google Maps into a day-by-day plan. Story, solution, usability test, metrics and roadmap.">
+<script>
+  if (window.top !== window) {
+    document.documentElement.classList.add("in-sheet");
+    addEventListener("keydown", (e) => { if (e.key === "Escape") parent.postMessage("sheet:close", location.origin); });
+  }
+  // Videos play while mostly on screen and pause off it; reduced motion leaves them on their posters.
+  addEventListener("DOMContentLoaded", () => {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
+    const io = new IntersectionObserver((es) => es.forEach((e) => { e.isIntersecting ? e.target.play().catch(() => {}) : e.target.pause(); }), { threshold: 0.5 });
+    document.querySelectorAll("video[data-play]").forEach((v) => io.observe(v));
+  });
+</script>
+<style>
+@font-face{font-family:'Google Sans';src:url(../research/fonts/google-sans-400.woff2) format('woff2');font-weight:400}
+@font-face{font-family:'Google Sans';src:url(../research/fonts/google-sans-500.woff2) format('woff2');font-weight:500}
+@font-face{font-family:'Google Sans';src:url(../research/fonts/google-sans-700.woff2) format('woff2');font-weight:700}
+:root{
+  --page:#F2F2F2; --sheet:#FFFFFF; --nav:#EDF3F3; --chip:#F0F0F0; --ai:#F0F3FF;
+  --hair:#E4E4E4; --ctl:#C6C6C6;
+  --ink:#1E1E1E; --mute:#5E5E5E;
+  --teal:#007B8A; --teal-text:#0A7480; --teal-icon:#006878; --teal-deep:#004E57;
+  --tonal:#D2F6FF; --selected:#C0EAF3; --saved:#A8DEE7; --pin:#00ABC0;
+  --closed:#C03630; --new:#C3EDCF;
+  --f:'Google Sans',Roboto,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--page);font:400 17px/26px var(--f);color:var(--ink)}
+.page{width:1440px;background:var(--page);padding-bottom:12px}
+.in{width:1200px;margin:0 auto}
+p{color:var(--ink)}
+.mute{color:var(--mute)}
+svg.i{width:20px;height:20px;fill:currentColor;flex:none;display:block}
+
+/* app bar */
+.bar{height:72px;background:#fff;border-bottom:1px solid var(--hair)}
+.bar .in{height:72px;display:flex;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:12px;font:500 20px/1 var(--f)}
+.brand .mk{width:32px;height:32px;border-radius:50%;background:var(--teal);color:#fff;display:flex;align-items:center;justify-content:center}
+.brand .mk svg{width:18px;height:18px}
+.tabs{display:flex;height:72px}
+.tab{display:flex;align-items:center;gap:8px;padding:0 22px;font:500 15px/1 var(--f);color:var(--mute);position:relative}
+.tab.on{color:var(--teal-text)}
+.tab.on:after{content:"";position:absolute;left:14px;right:14px;bottom:0;height:3px;border-radius:3px 3px 0 0;background:var(--teal)}
+.tab .b{font:500 12px/1 var(--f);padding:4px 8px;border-radius:6px;background:var(--chip);color:var(--mute)}
+
+/* sheet */
+.sheet{background:var(--sheet);border-radius:26px;margin:12px auto 0;width:1392px;padding:96px 0}
+.label{display:flex;align-items:center;gap:8px;font:500 15px/20px var(--f);color:var(--teal-text)}
+.label svg{width:18px;height:18px;color:var(--teal-icon)}
+h1{font:400 88px/92px var(--f);letter-spacing:-2.5px;margin-top:24px}
+h1 b{font-weight:500;color:var(--teal)}
+h2{font:400 44px/52px var(--f);letter-spacing:-.8px;width:860px;margin-top:16px;text-wrap:balance}
+h3{font:500 22px/28px var(--f)}
+.lead{font:400 20px/30px var(--f);color:var(--mute);width:680px;margin-top:20px}
+
+/* hero */
+.hero{padding:88px 0 80px}
+.hero .lede{font:400 24px/34px var(--f);color:var(--mute);width:720px;margin-top:28px}
+.search{margin-top:56px;height:64px;border-radius:999px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.14),0 3px 10px rgba(0,0,0,.10);display:flex;align-items:center;gap:16px;padding:0 12px 0 24px;width:1060px}
+.search svg{color:var(--mute);width:22px;height:22px}
+.search p{flex:1;font:400 19px/1 var(--f);white-space:nowrap}
+.search .go{height:44px;padding:0 20px;border-radius:999px;background:var(--teal);color:#fff;font:500 15px/1 var(--f);display:flex;align-items:center;gap:8px}
+.search .go svg{color:#fff;width:18px;height:18px}
+.chips{display:flex;gap:8px;margin-top:20px}
+.chip{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:10px;background:var(--chip);font:500 14px/1 var(--f)}
+.chip svg{width:18px;height:18px;color:var(--teal-icon)}
+.meta{display:grid;grid-template-columns:repeat(4,1fr);margin-top:72px;border-top:1px solid var(--hair)}
+.meta div{padding-top:20px}
+.meta dt{font:500 13px/18px var(--f);color:var(--mute)}
+.meta dd{font:400 17px/24px var(--f);margin-top:4px}
+
+/* process */
+.dd{margin-top:56px}
+.ddkey{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;margin-top:20px}
+.ddkey b{display:block;font:500 17px/24px var(--f)}
+.ddkey span{font:400 15px/22px var(--f);color:var(--mute)}
+.ddkey .later b,.ddkey .later span{color:#9A9A9A}
+
+/* rq */
+.rq{font:400 36px/46px var(--f);letter-spacing:-.4px;width:900px;margin-top:20px}
+.rq b{font-weight:400;color:var(--teal)}
+.subq{margin-top:40px;width:900px}
+.subq div{display:flex;gap:20px;padding:18px 0;border-top:1px solid var(--hair);align-items:flex-start}
+.subq .n{width:32px;height:32px;border-radius:50%;background:var(--tonal);color:var(--teal-deep);font:500 15px/32px var(--f);text-align:center;flex:none}
+.subq p{padding-top:3px}
+.lesson{display:flex;gap:14px;align-items:flex-start;margin-top:40px;width:900px;padding:18px 22px;border-radius:14px;background:var(--nav)}
+.lesson svg{color:var(--teal-icon);margin-top:3px}
+.lesson p{font:400 15px/23px var(--f)}
+.lesson b{font-weight:500}
+
+/* verdicts */
+.verd{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:16px;margin-top:48px}
+.vc{border-radius:14px;border:1px solid var(--hair);padding:24px}
+.vc .hd{display:flex;align-items:center;justify-content:space-between}
+.badge{display:inline-flex;align-items:center;height:28px;padding:0 12px;border-radius:6px;font:500 13px/1 var(--f)}
+.b-yes{background:var(--new);color:#14532D}
+.b-weak{background:#FDECC8;color:#7A4A00}
+.b-unk{background:var(--chip);color:var(--mute)}
+.b-part{background:var(--tonal);color:var(--teal-deep)}
+.vc .cnt{font:400 14px/1 var(--f);color:var(--mute)}
+.vc .it{padding:14px 0;border-top:1px solid var(--hair);font:400 15px/22px var(--f);color:var(--mute)}
+.vc .it:first-of-type{margin-top:16px}
+.vc .it b{display:block;font:500 16px/22px var(--f);color:var(--ink)}
+
+/* desk */
+.figs{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:48px}
+.fg{background:var(--ai);border-radius:14px;padding:28px}
+.fg .hd{display:flex;align-items:center;gap:8px;font:500 13px/1 var(--f);color:#3A4A8A}
+.fg .hd svg{width:16px;height:16px;color:#2E80FA}
+.fg .n{font:400 64px/1 var(--f);letter-spacing:-1.5px;color:#1F3A93;margin-top:20px}
+.fg p{margin-top:14px;font:400 16px/24px var(--f)}
+.fg small{display:block;margin-top:14px;font:400 13px/19px var(--f);color:#4A5378}
+
+/* interviews */
+.split{display:grid;grid-template-columns:1fr 1fr;gap:64px;margin-top:48px}
+.how .r{display:grid;grid-template-columns:44px 1fr;gap:14px;padding:16px 0;border-top:1px solid var(--hair)}
+.how .ic{width:40px;height:40px;border-radius:50%;background:var(--chip);display:flex;align-items:center;justify-content:center;color:var(--teal-icon)}
+.how b{display:block;font:500 16px/22px var(--f)}
+.how span{font:400 15px/22px var(--f);color:var(--mute)}
+.ppl{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+.pp{display:inline-flex;align-items:center;gap:10px;height:40px;padding:0 14px 0 6px;border-radius:999px;border:1px solid var(--ctl);font:500 14px/1 var(--f)}
+.pp i{width:28px;height:28px;border-radius:50%;background:var(--teal);color:#fff;font:500 12px/28px var(--f);font-style:normal;text-align:center}
+.qs .q{padding:24px 0;border-top:1px solid var(--hair)}
+.qs .q:first-child{border-top:0;padding-top:0}
+.qs blockquote{font:400 26px/36px var(--f);letter-spacing:-.2px}
+.qs cite{display:block;margin-top:10px;font:500 14px/1 var(--f);font-style:normal;color:var(--mute)}
+
+/* survey */
+.stop{display:grid;grid-template-columns:560px 1fr;gap:64px;align-items:center;margin-top:48px}
+.callout{font:400 30px/40px var(--f);letter-spacing:-.3px}
+.callout b{font-weight:400;color:var(--teal)}
+.charts{display:grid;grid-template-columns:1fr 1fr;gap:64px;margin-top:72px}
+.ch h3{font:500 19px/26px var(--f)}
+.ch .s{font:400 14px/20px var(--f);color:var(--mute)}
+.bars{margin-top:18px}
+.br{display:grid;grid-template-columns:1fr 60px;row-gap:6px;padding:8px 0}
+.br .l{font:400 15px/20px var(--f);color:var(--mute)}
+.br .v{font:500 15px/20px var(--f);text-align:right}
+.br .t{grid-column:1/3;height:10px;border-radius:999px;background:var(--saved)}
+.br.hi .t{background:var(--teal)}
+.br.hi .l{color:var(--ink);font-weight:500}
+.take{margin-top:14px;font:400 15px/22px var(--f);color:var(--mute)}
+.lk{margin-top:72px}
+.lr{display:grid;grid-template-columns:210px 1fr 60px;gap:18px;align-items:center;padding:7px 0}
+.lr .l{font:400 15px/20px var(--f)}
+.lr .v{font:500 15px/20px var(--f);text-align:right}
+.st{display:flex;height:30px;border-radius:8px;overflow:hidden}
+.st span{display:flex;align-items:center;justify-content:center;font:500 12px/1 var(--f);color:#fff}
+.k1{background:var(--teal-deep)}.k2{background:var(--teal)}.k3{background:var(--pin)}.k4{background:var(--saved)}.k5{background:var(--tonal)}
+.k3,.k4,.k5{color:var(--ink)!important}
+.key{display:flex;gap:18px;margin-top:14px;font:400 13px/1 var(--f);color:var(--mute)}
+.key span{display:flex;align-items:center;gap:6px}
+.key i{width:11px;height:11px;border-radius:3px;display:block}
+.audit{margin-top:72px;border-radius:14px;background:var(--chip);padding:32px 36px;display:grid;grid-template-columns:300px 1fr;gap:40px}
+.audit .r{display:grid;grid-template-columns:150px 1fr;gap:20px;padding:10px 0;font:400 15px/22px var(--f)}
+.audit .r b{font-weight:500}
+.audit .r span{color:var(--mute)}
+
+/* define */
+.funnel{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:48px;border-radius:14px;overflow:hidden}
+.fn{padding:28px 28px 30px;background:var(--chip)}
+.fn:nth-child(2){background:#E7EDED}
+.fn:nth-child(3){background:var(--selected)}
+.fn:nth-child(4){background:var(--teal);color:#fff}
+.fn .n{font:400 64px/1 var(--f);letter-spacing:-1.5px}
+.fn b{display:block;margin-top:14px;font:500 17px/22px var(--f)}
+.fn span{font:400 14px/20px var(--f);color:var(--mute)}
+.fn:nth-child(4) span{color:#D2F6FF}
+.themes{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:56px}
+.th{border:1px solid var(--hair);border-radius:14px;padding:24px}
+.th .it{padding:14px 0;border-top:1px solid var(--hair);font:400 15px/22px var(--f);color:var(--mute)}
+.th .it:first-of-type{margin-top:16px}
+.th .it b{display:block;font:500 16px/22px var(--f);color:var(--ink)}
+
+/* insight */
+.insight{background:var(--teal-deep);border-radius:26px;width:1392px;margin:12px auto 0;padding:96px 0}
+.insight .label{color:var(--saved)}
+.insight .label svg{color:var(--saved)}
+.insight .state{font:400 60px/68px var(--f);letter-spacing:-1.5px;color:#fff;width:1000px;margin-top:24px}
+.insight .state b{font-weight:400;color:var(--saved)}
+.insight .sub{font:400 20px/30px var(--f);color:#CFE7EA;width:700px;margin-top:28px}
+.fds{margin-top:8px}
+.fd{display:grid;grid-template-columns:56px 1fr;gap:8px;padding:28px 0;border-top:1px solid var(--hair)}
+.fd .n{width:36px;height:36px;border-radius:50%;background:var(--tonal);color:var(--teal-deep);font:500 15px/36px var(--f);text-align:center}
+.fd .hd{display:flex;align-items:center;justify-content:space-between;gap:24px}
+.fd h3{font:500 21px/28px var(--f)}
+.fd .cols{display:grid;grid-template-columns:1fr 1fr 1fr;gap:28px;margin-top:16px}
+.fd .cols b{display:block;font:500 13px/18px var(--f);color:var(--teal-text);margin-bottom:4px}
+.fd .cols div{font:400 15px/22px var(--f);color:var(--mute)}
+
+/* persona */
+.pers{display:grid;grid-template-columns:680px 1fr;gap:56px;margin-top:48px;align-items:center}
+.pers img{width:680px;height:425px;object-fit:cover;border-radius:14px;display:block}
+.pers .nm{font:400 52px/56px var(--f);letter-spacing:-1px}
+.pers .rl{font:400 16px/22px var(--f);color:var(--mute);margin-top:6px}
+.pers dt{font:500 13px/18px var(--f);color:var(--teal-text);margin-top:20px}
+.pers dd{font:400 16px/24px var(--f);margin-top:4px}
+.pers .say{font:400 22px/31px var(--f);margin-top:26px;padding-top:20px;border-top:1px solid var(--hair)}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+.duo img{width:100%;height:367px;object-fit:cover;border-radius:14px;display:block}
+.duo b{display:block;font:500 17px/24px var(--f);margin-top:14px}
+.duo span{font:400 15px/22px var(--f);color:var(--mute)}
+.jr{margin-top:80px}
+.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:20px}
+.sp{border-radius:14px;padding:18px;background:var(--chip)}
+.sp b{display:block;font:500 17px/22px var(--f)}
+.sp span{font:400 14px/20px var(--f);color:var(--mute)}
+.sp.low{background:#FCE8E6}
+.sp.low b,.sp.low span{color:var(--closed)}
+.hmw{margin-top:40px;border-radius:14px;background:var(--tonal);padding:36px 40px}
+.hmw .label{color:var(--teal-deep)}
+.hmw p.q{font:400 30px/40px var(--f);letter-spacing:-.3px;color:var(--teal-deep);width:860px;margin-top:10px}
+
+/* metric */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:64px;margin-top:48px}
+.north{border:1px solid var(--ctl);border-radius:14px;padding:28px}
+.north .nm{font:400 36px/42px var(--f);letter-spacing:-.5px;margin:8px 0 12px}
+.north p{font:400 16px/24px var(--f);color:var(--mute)}
+.sup .r{display:grid;grid-template-columns:44px 1fr;gap:14px;padding:14px 0;border-top:1px solid var(--hair)}
+.sup .r:first-child{margin-top:20px}
+.sup .ic{width:40px;height:40px;border-radius:50%;background:var(--chip);display:flex;align-items:center;justify-content:center;color:var(--teal-icon)}
+.sup b{display:block;font:500 16px/22px var(--f)}
+.sup span{font:400 15px/22px var(--f);color:var(--mute)}
+.guard{display:flex;gap:12px;margin-top:20px;padding:16px 18px;border-radius:10px;background:#FCE8E6;font:400 15px/22px var(--f)}
+.guard svg{color:var(--closed);margin-top:1px}
+.cant .r{display:flex;gap:12px;padding:14px 0;border-top:1px solid var(--hair);font:400 16px/24px var(--f)}
+.cant .r svg{color:var(--closed);margin-top:2px}
+.risk{margin-top:28px;border-radius:14px;background:var(--nav);padding:24px}
+.risk p{font:400 15px/23px var(--f);color:var(--mute);margin-top:8px}
+
+/* next */
+.next{width:1392px;margin:12px auto 0;border-radius:26px;background:#fff;padding:64px 0}
+.next .in{display:flex;align-items:center;justify-content:space-between}
+.next h2{width:640px;margin-top:12px;font-size:40px;line-height:48px}
+.next p.s{font:400 17px/26px var(--f);color:var(--mute);margin-top:12px;width:620px}
+.pill{display:inline-flex;align-items:center;gap:8px;height:48px;padding:0 24px;border-radius:999px;background:var(--tonal);color:var(--teal-deep);font:500 15px/1 var(--f)}
+.fine{width:1200px;margin:28px auto 16px;display:flex;justify-content:space-between;font:400 13px/18px var(--f);color:var(--mute)}
+
+/* part 2: follows the user's Part 1 Figma edits (full-width headings, wide lesson cards) */
+h2{width:1200px}
+.lead{width:900px}
+.lesson{width:100%}
+.ddkey .done b,.ddkey .done span{color:#9A9A9A}
+
+/* hero film */
+.film{position:relative;margin-top:56px;border-radius:20px;overflow:hidden;height:675px}
+.film img{width:1200px;height:675px;object-fit:cover;display:block}
+.film .play{position:absolute;left:28px;bottom:28px;display:flex;align-items:center;gap:10px;height:48px;padding:0 20px 0 14px;border-radius:999px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.14),0 3px 10px rgba(0,0,0,.10);font:500 15px/1 var(--f)}
+.film .play svg{width:24px;height:24px;color:var(--teal)}
+
+/* bridge */
+.bridge{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:48px}
+.bc{border-radius:14px;padding:32px}
+.bc.ins{background:var(--teal-deep);color:#fff}
+.bc.ins .label{color:var(--saved)}.bc.ins .label svg{color:var(--saved)}
+.bc.hm{background:var(--tonal)}
+.bc.hm .label{color:var(--teal-deep)}
+.bc p.q{font:400 26px/35px var(--f);letter-spacing:-.2px;margin-top:14px}
+.bc.ins p.q{color:#fff}
+.bc.hm p.q{color:var(--teal-deep)}
+
+/* principles */
+.prs{margin-top:48px}
+.pr{display:grid;grid-template-columns:56px 1fr 300px;gap:8px;align-items:start;padding:24px 0;border-top:1px solid var(--hair)}
+.pr .n{width:36px;height:36px;border-radius:50%;background:var(--tonal);color:var(--teal-deep);font:500 15px/36px var(--f);text-align:center}
+.pr h3{font:500 21px/28px var(--f)}
+.pr p{font:400 16px/24px var(--f);color:var(--mute);margin-top:6px;width:700px}
+.from{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:6px;background:var(--chip);font:500 13px/1 var(--f);color:var(--ink);justify-self:end;white-space:nowrap}
+.from svg{width:16px;height:16px;color:var(--teal-icon)}
+
+/* builds */
+.builds{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:48px}
+.bd{border:1px solid var(--hair);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.bd img{width:100%;height:220px;object-fit:cover;object-position:left top;display:block;border-bottom:1px solid var(--hair)}
+.bd .tx{padding:24px}
+.bd .dt{font:500 13px/18px var(--f);color:var(--teal-text)}
+.bd h3{margin-top:6px;font:500 20px/26px var(--f)}
+.bd p{margin-top:10px;font:400 15px/22px var(--f);color:var(--mute)}
+.bd .kd{margin-top:16px;padding-top:14px;border-top:1px solid var(--hair);font:400 15px/22px var(--f)}
+.bd .kd b{font-weight:500;color:var(--teal-text)}
+
+/* flows */
+.flow{margin-top:40px;border:1px solid var(--hair);border-radius:14px;padding:24px 24px 20px}
+.flow .hd{display:flex;align-items:center;justify-content:space-between}
+.flow .hd b{font:500 17px/24px var(--f)}
+.flow .hd span{font:400 14px/20px var(--f);color:var(--mute)}
+.flow img{width:100%;display:block;margin-top:18px;border-radius:8px}
+
+/* solution chapters */
+.chap{display:grid;grid-template-columns:420px 1fr;gap:56px;align-items:center;padding:56px 0;border-top:1px solid var(--hair)}
+.lead + .chap{margin-top:48px}
+.chap .k{font:500 14px/20px var(--f);color:var(--teal-text)}
+.chap h3{font:400 32px/40px var(--f);letter-spacing:-.4px;margin-top:10px}
+.chap p{font:400 17px/26px var(--f);color:var(--mute);margin-top:14px}
+.chap ul{list-style:none;margin-top:18px}
+.chap li{display:flex;gap:10px;padding:8px 0;font:400 15px/22px var(--f)}
+.chap li svg{width:18px;height:18px;color:var(--teal-icon);margin-top:2px}
+.chap .from{margin-top:22px;justify-self:start}
+.shot{border-radius:14px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.12),0 6px 20px rgba(0,0,0,.08);border:1px solid var(--hair)}
+.shot img{width:724px;height:452px;object-fit:cover;object-position:left top;display:block}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:24px}
+.trio .shot img{width:100%;height:240px}
+.trio b{display:block;font:500 17px/24px var(--f);margin-top:14px}
+.trio span{font:400 15px/22px var(--f);color:var(--mute)}
+
+/* iteration */
+.ba{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:48px}
+.ba .shot img{width:100%;height:368px}
+.ba .cap{display:flex;align-items:center;gap:10px;margin-top:14px;font:400 15px/22px var(--f);color:var(--mute)}
+.ba .cap b{color:var(--ink);font-weight:500}
+.tl{margin-top:64px}
+.tr{display:grid;grid-template-columns:130px 1fr;gap:24px;padding:18px 0;border-top:1px solid var(--hair)}
+.tr .v{font:500 15px/24px var(--f);color:var(--teal-text)}
+.tr b{display:block;font:500 17px/24px var(--f)}
+.tr span{font:400 15px/22px var(--f);color:var(--mute)}
+
+/* deliver */
+.tasks{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:48px}
+.tk{border-radius:14px;background:var(--chip);padding:24px}
+.tk .id{display:inline-flex;align-items:center;height:28px;padding:0 10px;border-radius:6px;background:#fff;font:500 13px/1 var(--f);color:var(--teal-deep)}
+.tk b{display:block;font:500 18px/25px var(--f);margin-top:14px}
+.tk p{font:400 15px/22px var(--f);color:var(--mute);margin-top:8px}
+.ab{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+.ab div{border:1px solid var(--hair);border-radius:14px;padding:22px 24px;display:flex;gap:14px;align-items:flex-start}
+.ab svg{color:var(--teal-icon);margin-top:2px}
+.ab b{display:block;font:500 17px/24px var(--f)}
+.ab span{font:400 15px/22px var(--f);color:var(--mute)}
+.mx{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:16px}
+.mx div{border-top:2px solid var(--teal);padding-top:14px}
+.mx b{display:block;font:500 16px/22px var(--f)}
+.mx span{font:400 14px/21px var(--f);color:var(--mute)}
+
+/* placeholders */
+.ph{border:2px dashed #BDBDBD;border-radius:14px;background:#FAFAFA}
+.phtag{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:6px;background:#FDECC8;color:#7A4A00;font:500 13px/1 var(--f)}
+.phtag svg{width:16px;height:16px;color:#7A4A00}
+.res{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:24px}
+.rc{padding:24px}
+.rc .hd{display:flex;justify-content:space-between;align-items:center}
+.rc .hd b{font:500 17px/24px var(--f)}
+.rc .big{font:400 56px/1 var(--f);letter-spacing:-1.5px;color:#9A9A9A;margin-top:22px}
+.rc .sm{font:400 14px/20px var(--f);color:var(--mute);margin-top:6px}
+.rc .rw{display:grid;grid-template-columns:1fr auto;padding:10px 0;border-top:1px solid #E6E6E6;font:400 15px/22px var(--f);color:var(--mute)}
+.rc .rw:first-of-type{margin-top:20px}
+.rc .rw i{font-style:normal;color:#9A9A9A}
+.abres{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+.abres .ph{padding:24px}
+.abres b{font:500 17px/24px var(--f)}
+.abres .bar2{display:grid;grid-template-columns:110px 1fr 50px;gap:14px;align-items:center;margin-top:14px;font:400 14px/20px var(--f);color:var(--mute)}
+.abres .bar2 i{height:10px;border-radius:999px;background:#E3E3E3;display:block}
+.phq{margin-top:16px;padding:28px 32px}
+.phq p{font:400 24px/34px var(--f);color:#9A9A9A;margin-top:14px}
+.phq cite{display:block;margin-top:8px;font:500 14px/1 var(--f);font-style:normal;color:#9A9A9A}
+.chg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-top:48px}
+.chg .ph{padding:24px;min-height:220px}
+.chg b{display:block;font:500 17px/24px var(--f);margin-top:16px;color:#7A7A7A}
+.chg span{font:400 15px/22px var(--f);color:#9A9A9A}
+.mt{margin-top:48px;border:1px solid var(--hair);border-radius:14px;overflow:hidden}
+.mt .r{display:grid;grid-template-columns:1fr 1.2fr 220px;gap:24px;padding:18px 24px;border-top:1px solid var(--hair);font:400 15px/22px var(--f);align-items:center}
+.mt .r:first-child{border-top:0;background:var(--chip);font:500 13px/18px var(--f);color:var(--mute)}
+.mt .r b{font-weight:500}
+.mt .r .tbc{color:#9A9A9A}
+
+/* reflection */
+.refl{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-top:48px}
+.rf{border-radius:14px;padding:28px;background:var(--nav)}
+.rf .hd{display:flex;align-items:center;gap:8px;font:500 14px/20px var(--f);color:var(--teal-text)}
+.rf .hd svg{width:18px;height:18px;color:var(--teal-icon)}
+.rf b{display:block;font:500 19px/26px var(--f);margin-top:14px}
+.rf p{font:400 15px/23px var(--f);color:var(--mute);margin-top:8px}
+
+/* ---- part 2 web: sections taken from the Capstone Draft deck, told as a case study ---- */
+.vid{position:relative;margin-top:56px;border-radius:20px;overflow:hidden;background:#F6F8FC;box-shadow:0 1px 3px rgba(0,0,0,.1),0 8px 28px rgba(0,0,0,.08)}
+.vid video{display:block;width:100%;height:auto}
+.vid figcaption,.vcap{margin-top:12px;font:400 14px/20px var(--f);color:var(--mute)}
+.story{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:48px}
+.story figure{margin:0}
+.story img{display:block;width:100%;height:auto;border-radius:14px;border:1px solid var(--hair)}
+.story figcaption{display:flex;gap:10px;align-items:baseline;margin-top:12px;font:400 15px/22px var(--f);color:var(--mute)}
+.story figcaption b{font:500 13px/18px var(--f);color:var(--teal-text);white-space:nowrap}
+.pains{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:48px}
+.pain{border:1px solid var(--hair);border-radius:14px;padding:28px}
+.pain .k{font:500 13px/18px var(--f);color:var(--teal-text)}
+.pain h3{font:400 28px/36px var(--f);letter-spacing:-.3px;margin-top:8px}
+.pnums{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:16px;margin-top:22px;padding-top:18px;border-top:1px solid var(--hair)}
+.pnums b{display:block;font:400 44px/1 var(--f);letter-spacing:-1px;color:var(--teal-deep)}
+.pnums span{display:block;margin-top:8px;font:400 14px/20px var(--f);color:var(--mute)}
+.pnums small{display:block;margin-top:4px;font:400 12px/16px var(--f);color:#8A8A8A}
+.pain blockquote{margin-top:22px;padding-top:18px;border-top:1px solid var(--hair);font:400 19px/27px var(--f)}
+.pain cite{display:block;margin-top:8px;font:500 13px/1 var(--f);font-style:normal;color:var(--mute)}
+.rival{display:grid;grid-template-columns:1.1fr 1fr;gap:16px;margin-top:16px}
+.rv{border-radius:14px;background:var(--chip);padding:28px}
+.rv h3{font:500 20px/26px var(--f)}
+.rv p{margin-top:8px;font:400 15px/22px var(--f);color:var(--mute)}
+.rv .pnums{border-top-color:#DCDCDC}
+.vs{border-radius:14px;background:var(--teal-deep);color:#fff;padding:28px;display:flex;flex-direction:column;justify-content:center}
+.vs p{color:#CFE7EA;font:400 17px/26px var(--f);margin-top:10px}
+.vs b{display:block;font:400 26px/34px var(--f);color:#fff;letter-spacing:-.2px}
+.hmwq{font:400 36px/46px var(--f);letter-spacing:-.4px;max-width:1000px;margin-top:20px;color:var(--teal-deep)}
+.side{display:grid;grid-template-columns:1fr 360px;gap:40px;align-items:center;margin-top:40px;padding:28px;border-radius:14px;background:var(--nav)}
+.side video{display:block;width:100%;height:auto;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.side h3{font:500 22px/28px var(--f)}
+.side p{margin-top:8px;font:400 16px/24px var(--f);color:var(--mute)}
+.flowrow{display:grid;grid-template-columns:150px repeat(5,1fr);gap:8px;align-items:stretch;margin-top:16px}
+.flowrow .who{display:flex;flex-direction:column;justify-content:center}
+.flowrow .who b{font:400 36px/1 var(--f);letter-spacing:-.8px}
+.flowrow .who span{font:400 14px/20px var(--f);color:var(--mute);margin-top:4px}
+.flowrow .st{border-radius:12px;background:var(--chip);padding:16px}
+.flowrow .st b{display:block;font:500 15px/20px var(--f)}
+.flowrow .st span{font:400 13px/19px var(--f);color:var(--mute)}
+.flowrow.after .st{background:var(--tonal)}
+.flowrow.after .st b{color:var(--teal-deep)}
+.flowrow .gap{background:none;border:1px dashed var(--ctl)}
+.fhd{display:flex;justify-content:space-between;align-items:baseline;margin-top:40px;font:500 15px/22px var(--f)}
+.fhd span{font:400 14px/20px var(--f);color:var(--mute)}
+.finds{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:48px}
+.fnd{border-radius:14px;background:#FCE8E6;padding:28px}
+.fnd .k{display:inline-flex;align-items:center;height:28px;padding:0 10px;border-radius:6px;background:#fff;font:500 13px/1 var(--f);color:var(--closed)}
+.fnd b{display:block;font:400 52px/1 var(--f);letter-spacing:-1.2px;color:var(--closed);margin-top:18px}
+.fnd p{margin-top:10px;font:400 17px/25px var(--f)}
+.fix{display:grid;grid-template-columns:1fr 1.7fr;gap:16px;margin-top:16px;align-items:stretch}
+.fix .txt{border-radius:14px;background:var(--tonal);padding:28px;display:flex;flex-direction:column;justify-content:center}
+.fix .txt .k{font:500 13px/18px var(--f);color:var(--teal-deep)}
+.fix .txt h3{font:400 28px/36px var(--f);letter-spacing:-.3px;margin-top:8px;color:var(--teal-deep)}
+.fix .txt p{margin-top:10px;font:400 16px/24px var(--f);color:var(--teal-deep)}
+.fix .shots{display:grid;grid-template-columns:1fr 3.1fr;gap:12px;align-items:end;border-radius:14px;background:var(--chip);padding:24px}
+.fix .shots img{display:block;width:100%;height:auto;border-radius:10px}
+.biz{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:48px}
+.bz{border-radius:14px;padding:28px;background:var(--ai)}
+.bz .k{font:500 13px/18px var(--f);color:#3A4A8A}
+.bz b{display:block;font:400 52px/1 var(--f);letter-spacing:-1.2px;color:#1F3A93;margin-top:18px}
+.bz p{margin-top:12px;font:400 16px/24px var(--f)}
+.bz small{display:block;margin-top:12px;font:400 13px/19px var(--f);color:#4A5378}
+.bz.win{background:var(--teal-deep)}
+.bz.win .k,.bz.win small{color:#A8DEE7}
+.bz.win b,.bz.win p{color:#fff}
+.trust{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:16px;padding:24px 28px;border-radius:14px;border:1px solid var(--hair)}
+.trust b{display:block;font:400 34px/1 var(--f);letter-spacing:-.6px}
+.trust span{display:block;margin-top:8px;font:400 14px/20px var(--f);color:var(--mute)}
+.goals{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:48px}
+.goal{border:1px solid var(--hair);border-radius:14px;padding:28px}
+.goal h3{font:500 21px/28px var(--f)}
+.goal>p{margin-top:8px;font:400 15px/22px var(--f);color:var(--mute)}
+.gm{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:20px;padding-top:18px;border-top:1px solid var(--hair)}
+.gm .k{font:500 13px/18px var(--f);color:var(--teal-text)}
+.gm b{display:block;font:400 34px/1 var(--f);letter-spacing:-.6px;margin-top:10px}
+.gm span{display:block;margin-top:8px;font:400 14px/20px var(--f);color:var(--mute)}
+.loop{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:24px;align-items:center;margin-top:48px}
+.loop figure{margin:0;text-align:center}
+.loop img{display:block;width:100%;max-width:300px;height:auto;margin:0 auto;border-radius:28px;box-shadow:0 1px 3px rgba(0,0,0,.12),0 8px 24px rgba(0,0,0,.1)}
+.loop figcaption{margin-top:12px;font:500 14px/20px var(--f);color:var(--mute)}
+.loop ol{list-style:none;counter-reset:s}
+.loop li{counter-increment:s;display:grid;grid-template-columns:40px 1fr;gap:12px;padding:16px 0;border-top:1px solid var(--hair);font:400 16px/24px var(--f)}
+.loop li:before{content:counter(s);width:32px;height:32px;border-radius:50%;background:var(--tonal);color:var(--teal-deep);font:500 15px/32px var(--f);text-align:center}
+.loop .note{margin-top:14px;font:400 15px/22px var(--f);color:var(--mute)}
+.road{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:48px}
+.ph3{border-radius:14px;border:1px solid var(--hair);padding:28px;display:flex;flex-direction:column}
+.ph3 .when{font:500 13px/18px var(--f);color:var(--teal-text)}
+.ph3 h3{font:500 21px/28px var(--f);margin-top:8px}
+.ph3 .sv{margin-top:6px;font:400 14px/20px var(--f);color:var(--mute)}
+.ph3 ul{list-style:none;margin-top:16px;flex:1}
+.ph3 li{display:flex;gap:10px;padding:8px 0;border-top:1px solid var(--hair);font:400 15px/22px var(--f)}
+.ph3 li:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--teal);margin-top:8px;flex:none}
+.gate{margin-top:16px;padding:12px 14px;border-radius:10px;background:var(--tonal);font:500 14px/20px var(--f);color:var(--teal-deep)}
+.note-sm{margin-top:20px;font:400 13px/19px var(--f);color:var(--mute)}
+.tabs a.tab{text-decoration:none}
+.tabs a.tab:hover{color:var(--teal-text)}
+
+/* ---- web: responsive ---- */
+.tabs a.tab{text-decoration:none}
+.tabs a.tab:hover{color:var(--teal-text)}
+.page{width:auto}
+.in{width:auto;max-width:1200px;margin:0 auto;padding:0 32px;box-sizing:content-box}
+.sheet,.insight,.next{width:auto;max-width:1392px;margin:12px 12px 0}
+@media (min-width:1416px){.sheet,.insight,.next{margin:12px auto 0}}
+h2,.lead,.hero .lede,.search,.rq,.subq,.lesson,.callout,.insight .state,.insight .sub,.hmw p.q,.next h2,.next p.s,.pers img{width:auto;max-width:100%}
+h2{max-width:860px}.lead{max-width:680px}.hero .lede{max-width:720px}.search{max-width:1060px}.rq,.subq,.lesson{max-width:900px}
+.insight .state{max-width:1000px}.insight .sub{max-width:700px}.hmw p.q{max-width:860px}.next h2{max-width:640px}.next p.s{max-width:620px}
+.dd svg,.jr svg{width:100%;height:auto}
+.stop>*{min-width:0}
+.stop svg{width:100%;max-width:560px;height:auto}
+.key{flex-wrap:wrap;row-gap:10px}
+.home{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--ctl);font:500 14px/1 var(--f);color:var(--ink);text-decoration:none;transition:background .2s ease,border-color .2s ease}
+.home:hover,.home:focus-visible{background:var(--tonal);border-color:var(--teal);color:var(--teal-deep)}
+.home svg{flex:none}
+.home{white-space:nowrap}
+.home .sm{display:none}
+.in-sheet .home{display:none}
+/* footer copied from the mindline case study's: night sky, chalk type, portfolio fonts */
+.foot{margin-top:12px;padding:96px 0 0;background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='640' height='640'><circle cx='153' cy='585' r='1.1' fill='%23C9B6FF' opacity='0.71'/><circle cx='548' cy='231' r='0.5' fill='%23fff' opacity='0.28'/><circle cx='623' cy='340' r='0.9' fill='%23fff' opacity='0.52'/><circle cx='498' cy='499' r='0.9' fill='%23fff' opacity='0.49'/><circle cx='232' cy='308' r='0.6' fill='%23fff' opacity='0.62'/><circle cx='229' cy='114' r='1.4' fill='%23fff' opacity='0.31'/><circle cx='292' cy='69' r='0.6' fill='%23fff' opacity='0.56'/><circle cx='54' cy='388' r='1.3' fill='%23fff' opacity='0.38'/><circle cx='226' cy='200' r='1.0' fill='%23fff' opacity='0.61'/><circle cx='101' cy='559' r='1.1' fill='%23fff' opacity='0.44'/><circle cx='310' cy='114' r='0.7' fill='%23fff' opacity='0.71'/><circle cx='315' cy='112' r='0.9' fill='%23C9B6FF' opacity='0.34'/><circle cx='443' cy='486' r='0.6' fill='%23fff' opacity='0.52'/><circle cx='565' cy='238' r='0.9' fill='%23fff' opacity='0.57'/><circle cx='322' cy='308' r='1.2' fill='%23fff' opacity='0.73'/><circle cx='566' cy='133' r='0.7' fill='%23fff' opacity='0.72'/><circle cx='134' cy='33' r='0.8' fill='%23fff' opacity='0.66'/><circle cx='135' cy='326' r='1.2' fill='%23fff' opacity='0.46'/><circle cx='225' cy='132' r='1.3' fill='%23fff' opacity='0.35'/><circle cx='448' cy='282' r='0.7' fill='%23fff' opacity='0.51'/><circle cx='64' cy='247' r='0.9' fill='%23fff' opacity='0.63'/><circle cx='495' cy='148' r='1.1' fill='%23C9B6FF' opacity='0.54'/><circle cx='475' cy='527' r='1.0' fill='%23C9B6FF' opacity='0.68'/><circle cx='478' cy='279' r='1.4' fill='%23fff' opacity='0.71'/><circle cx='180' cy='543' r='1.2' fill='%23fff' opacity='0.74'/><circle cx='19' cy='566' r='0.7' fill='%23fff' opacity='0.74'/><circle cx='592' cy='534' r='1.1' fill='%23fff' opacity='0.53'/><circle cx='119' cy='17' r='0.5' fill='%23fff' opacity='0.32'/><circle cx='56' cy='234' r='0.9' fill='%23fff' opacity='0.75'/><circle cx='354' cy='324' r='0.9' fill='%23C9B6FF' opacity='0.52'/><circle cx='433' cy='150' r='0.9' fill='%23fff' opacity='0.34'/><circle cx='479' cy='276' r='0.6' fill='%23C9B6FF' opacity='0.71'/><circle cx='376' cy='98' r='1.3' fill='%23fff' opacity='0.44'/><circle cx='296' cy='172' r='0.8' fill='%23fff' opacity='0.59'/></svg>") 0 0 / 640px 640px,#1E1F21;color:#F4F1E8;font-family:"Bricolage Grotesque",system-ui,sans-serif}
+.foot .top{display:grid;grid-template-columns:1fr 1fr;gap:96px;padding-bottom:72px}
+.foot .quote{font:400 30px/40px "Bricolage Grotesque",system-ui,sans-serif;color:#F4F1E8;letter-spacing:-.01em}
+.foot .eyebrow{font:400 20px/24px "Patrick Hand",cursive;color:#F4F1E8}
+.foot .team{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+.tchip{display:inline-flex;align-items:center;height:40px;padding:0 18px;border:1.5px solid rgba(244,241,232,.38);border-radius:255px 15px 225px 15px/15px 225px 15px 255px;font:700 14px/1 "Bricolage Grotesque",system-ui,sans-serif;color:#F4F1E8}
+.tchip.sel{background:#FFD45C;border-color:#FFD45C;color:#18181A}
+.foot .fp{margin-top:24px;font:400 15px/20px "Patrick Hand",cursive;color:#CDD0E0}
+.foot .base{background:#2A2B2E;border-top:1px solid rgba(244,241,232,.38)}
+.foot .base .in{min-height:64px;display:flex;align-items:center;justify-content:space-between;gap:16px;font:700 12px/20px "Bricolage Grotesque",system-ui,sans-serif;color:#F4F1E8}
+h1{font-size:clamp(48px,6.2vw,88px);line-height:1.05}
+::selection{background:var(--tonal);color:var(--teal-deep)}
+:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
+@media (max-width:1100px){
+  .verd,.split,.charts,.two,.stop,.pers{grid-template-columns:1fr;gap:40px}
+  .figs,.themes,.ddkey,.meta{grid-template-columns:1fr 1fr}
+  .funnel{grid-template-columns:1fr 1fr}
+  .steps{grid-template-columns:repeat(3,1fr)}
+  .fd .cols{grid-template-columns:1fr}
+  .pers img{width:100%;height:auto;aspect-ratio:16/10}
+  .next .in{flex-direction:column;align-items:flex-start;gap:24px}
+}
+@media (max-width:700px){
+  body{font-size:16px;line-height:24px}
+  .in{padding:0 20px}
+  .sheet,.insight{padding:56px 0;border-radius:20px;margin:8px 8px 0}
+  .next{margin:8px 8px 0;border-radius:20px}
+  .home{padding:0 12px;font-size:13px}
+  .home .lg{display:none}
+  .home .sm{display:inline}
+  .brand{white-space:nowrap;font-size:17px}
+  .tab{padding:0 10px;font-size:14px}
+  .tabs .b{display:none}
+  .tab{padding:0 12px}
+  h2{font-size:30px;line-height:36px}
+  .rq{font-size:24px;line-height:32px}
+  .callout,.hmw p.q{font-size:22px;line-height:30px}
+  .insight .state{font-size:34px;line-height:40px}
+  .qs blockquote{font-size:20px;line-height:28px}
+  .search{height:auto;flex-wrap:wrap;padding:14px 16px;border-radius:24px}
+  .search p{white-space:normal;line-height:1.35;flex:1 1 200px}
+  .chips{flex-wrap:wrap}
+  .figs,.themes,.ddkey,.meta,.funnel,.steps,.duo{grid-template-columns:1fr}
+  .lr{grid-template-columns:1fr 48px}
+  .lr .st{grid-column:1/3;grid-row:2}
+  .fd{grid-template-columns:44px 1fr}
+  .fd .hd{flex-direction:column;align-items:flex-start;gap:8px}
+}
+@media (max-width:480px){
+  .brand{font-size:0;gap:0} /* logo mark only, so the tabs and the way back fit */
+  .tab{padding:0 8px}
+  .hmw{padding:24px}
+  .foot{padding-top:56px}\n  .foot .top{grid-template-columns:1fr;gap:40px;padding-bottom:48px}\n  .foot .quote{font-size:24px;line-height:32px}\n  .foot .base .in{flex-direction:column;align-items:flex-start;gap:2px;padding-top:14px;padding-bottom:14px}
+}
+
+/* ---- part 2: responsive for the Capstone components and the new sections ---- */
+.shot img{width:100%;height:auto;aspect-ratio:724/452}
+.trio .shot img{height:auto;aspect-ratio:16/10}
+.pr p{width:auto;max-width:700px}
+.hmwq{max-width:1000px}
+@media (max-width:1100px){
+  .chap{grid-template-columns:1fr;gap:28px}
+  .pains,.rival,.fix,.biz,.goals,.side,.road,.loop,.trust,.builds,.trio,.refl{grid-template-columns:1fr}
+  .loop img{max-width:260px}
+  .pr{grid-template-columns:48px 1fr}
+  .pr .from{grid-column:2;justify-self:start;margin-top:8px}
+  .flowrow{grid-template-columns:repeat(3,1fr)}
+  .flowrow .who{grid-column:1/-1;flex-direction:row;align-items:baseline;gap:12px}
+}
+@media (max-width:700px){
+  .story,.flowrow,.gm{grid-template-columns:1fr}
+  .hmwq{font-size:24px;line-height:32px}
+  .pain h3,.fix .txt h3,.chap h3{font-size:22px;line-height:30px}
+  .pnums b{font-size:34px}
+  .fnd b,.bz b{font-size:40px}
+  .pain,.rv,.vs,.fnd,.fix .txt,.bz,.goal,.ph3,.side{padding:22px}
+  .fix .shots{grid-template-columns:1fr 2.4fr;padding:16px}
+  .flow .hd{flex-direction:column;align-items:flex-start;gap:4px}
+  .fhd{flex-direction:column;gap:4px}
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+<div class="bar"><div class="in">
+  <div class="brand"><span class="mk"><svg class="i" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="m592-127-243-86-188 75q-8 3-15 1.5t-13-5.5q-6-4-9.5-10t-3.5-14v-565q0-13 7.5-23t19.5-15l182-64q5-2 10-2.5t10-.5q5 0 10 .5t10 2.5l243 85 187-75q8-3 15-2t13 5q6 4 9.5 10.5T840-795v572q0 11-7.5 19T814-192l-182 65q-5 2-10 2.5t-10 .5q-5 0-10-.5t-10-2.5Zm-14-68v-505l-196-66v505l196 66Zm60 0 142-47v-512l-142 54v505Zm-458-12 142-54v-505l-142 47v512Zm458-493v505-505Zm-316-66v505-505Z"/></svg></span>Google Plan</div>
+  <div class="tabs"><a class="tab" href="../research/">Research</a><span class="tab on">Solution</span></div>
+  <a class="home" href="../../#work"><svg viewBox="0 0 22 14" width="18" height="12" aria-hidden="true"><path d="M21 7H2M8 1 2 7l6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="lg">Back to portfolio</span><span class="sm">Portfolio</span></a>
+</div></div>
+
+<!-- HERO -->
+<div class="sheet hero"><div class="in">
+  <div class="label"><svg class="i" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="m480-240-196 84q-30 13-57-5t-27-50v-574q0-24 18-42t42-18h440q24 0 42 18t18 42v574q0 32-27 50t-57 5l-196-84Z"/></svg>Case study, part 2 of 2: Solution</div>
+  <h1>From pins <b>to plan.</b></h1>
+  <p class="lede">Part 2 is where the research became a product. Google Plan is a concept for Google Maps that turns the places you've already saved into a day-by-day plan you can shape, share and take on the trip.</p>
+  <div class="chips">
+    <span class="chip"><svg class="i" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M30-240q-12.75 0-21.37-8.63Q0-257.25 0-270v-23q0-38.57 41.5-62.78Q83-380 150.38-380q12.16 0 23.39.5t22.23 2.15q-8 17.35-12 35.17-4 17.81-4 37.18v65H30Zm240 0q-12.75 0-21.37-8.63Q240-257.25 240-270v-35q0-32 17.5-58.5T307-410q32-20 76.5-30t96.5-10q53 0 97.5 10t76.5 30q32 20 49 46.5t17 58.5v35q0 12.75-8.62 21.37Q702.75-240 690-240H270Zm510 0v-65q0-19.86-3.5-37.43T765-377.27q11-1.73 22.17-2.23 11.17-.5 22.83-.5 67.5 0 108.75 23.77T960-293v23q0 12.75-8.62 21.37Q942.75-240 930-240H780Zm-480-60h360v-6q0-37-50.5-60.5T480-390q-79 0-129.5 23.5T300-305v5ZM149.57-410q-28.57 0-49.07-20.56Q80-451.13 80-480q0-29 20.56-49.5Q121.13-550 150-550q29 0 49.5 20.5t20.5 49.93q0 28.57-20.5 49.07T149.57-410Zm660 0q-28.57 0-49.07-20.56Q740-451.13 740-480q0-29 20.56-49.5Q781.13-550 810-550q29 0 49.5 20.5t20.5 49.93q0 28.57-20.5 49.07T809.57-410ZM480-480q-50 0-85-35t-35-85q0-51 35-85.5t85-34.5q51 0 85.5 34.5T600-600q0 50-34.5 85T480-480Zm.35-60Q506-540 523-557.35t17-43Q540-626 522.85-643t-42.5-17q-25.35 0-42.85 17.15t-17.5 42.5q0 25.35 17.35 42.85t43 17.5ZM480-300Zm0-300Z"/></svg>1 real trip</span>
+    <span class="chip"><svg class="i" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M480-281q14 0 24.5-10.5T515-316q0-14-10.5-24.5T480-351q-14 0-24.5 10.5T445-316q0 14 10.5 24.5T480-281Zm21.5-152.5Q510-442 510-455v-203q0-13-8.5-21.5T480-688q-13 0-21.5 8.5T450-658v203q0 13 8.5 21.5T480-425q13 0 21.5-8.5ZM355-120q-12 0-23.5-5T312-138L138-312q-8-8-13-19.5t-5-23.5v-250q0-12 5-23.5t13-19.5l174-174q8-8 19.5-13t23.5-5h250q12 0 23.5 5t19.5 13l174 174q8 8 13 19.5t5 23.5v250q0 12-5 23.5T822-312L648-138q-8 8-19.5 13t-23.5 5H355Zm0-60h250l175-175v-250L605-780H355L180-605v250l175 175Zm125-300Z"/></svg>2 pain points</span>
+    <span class="chip"><svg class="i" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M480-160q-133 0-226.5-93.5T160-480q0-133 93.5-226.5T480-800q85 0 149 34.5T740-671v-99q0-13 8.5-21.5T770-800q13 0 21.5 8.5T800-770v194q0 13-8.5 21.5T770-546H576q-13 0-21.5-8.5T546-576q0-13 8.5-21.5T576-606h138q-38-60-97-97t-137-37q-109 0-184.5 75.5T220-480q0 109 75.5 184.5T480-220q75 0 140-39.5T717-366q5-11 16.5-16.5t22.5-.5q12 5 16 16.5t-1 23.5q-39 84-117.5 133.5T480-160Z"/></svg>29 versions</span>
+    <span class="chip"><svg class="i" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M407-198q-12.75 0-21.37-8.68-8.63-8.67-8.63-21.5 0-12.82 8.63-21.32 8.62-8.5 21.37-8.5h403q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32-8.63 8.5-21.38 8.5H407Zm0-252q-12.75 0-21.37-8.68-8.63-8.67-8.63-21.5 0-12.82 8.63-21.32 8.62-8.5 21.37-8.5h403q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32-8.63 8.5-21.38 8.5H407Zm0-253q-12.75 0-21.37-8.68-8.63-8.67-8.63-21.5 0-12.82 8.63-21.32 8.62-8.5 21.37-8.5h403q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32-8.63 8.5-21.38 8.5H407ZM189-161q-28.05 0-48.02-19Q121-199 121-227.5t19.5-48q19.5-19.5 48-19.5t47.5 19.98q19 19.97 19 48.02 0 27.23-19.39 46.61Q216.23-161 189-161Zm0-252q-28.05 0-48.02-19.5Q121-452 121-480t19.98-47.5Q160.95-547 189-547q27.23 0 46.61 19.5Q255-508 255-480t-19.39 47.5Q216.23-413 189-413Zm-48.5-272.5Q121-705 121-733t19.5-47.5Q160-800 188-800t47.5 19.5Q255-761 255-733t-19.5 47.5Q216-666 188-666t-47.5-19.5Z"/></svg>Maze usability test</span>
+  </div>
+  <dl class="meta">
+    <div><dt>My role</dt><dd>UX designer</dd></div>
+    <div><dt>Team</dt><dd>4 UX Designers</dd></div>
+    <div><dt>Prototype</dt><dd>6 to 24 Nov 2026</dd></div>
+    <div><dt>Tools</dt><dd>Figma, Figma Make, Claude Code, Maze</dd></div>
+  </dl>
+  <figure class="vid" style="margin-left:0;margin-right:0"><video data-play src="media/intro-v1.mp4" poster="media/intro-v1-poster.jpg" muted loop playsinline preload="metadata" aria-label="Introducing Google Plan: the Google Maps pin becomes the Google Plan icon"></video></figure>
+</div></div>
+
+<!-- STORY -->
+<div class="sheet"><div class="in">
+  <div class="label"><svg class="i" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="m330-311 213-66q14-5 24-15t15-24l66-213q3-8.64-3.5-15.32T629-648l-213 66q-14 5-24 15t-15 24l-66 213q-3 8.64 3.5 15.32T330-311Zm149.76-129q-16.76 0-28.26-11.74-11.5-11.73-11.5-28.5 0-16.76 11.74-28.26 11.73-11.5 28.5-11.5 16.76 0 28.26 11.74 11.5 11.73 11.5 28.5 0 16.76-11.74 28.26-11.73 11.5-28.5 11.5Zm.51 360q-82.74 0-155.5-31.5Q252-143 197.5-197.5t-86-127.34Q80-397.68 80-480.5t31.5-155.66Q143-709 197.5-763t127.34-85.5Q397.68-880 480.5-880t155.66 31.5Q709-817 763-763t85.5 127Q880-563 880-480.27q0 82.74-31.5 155.5Q817-252 763-197.68q-54 54.31-127 86Q563-80 480.27-80Zm.22-60Q622-140 721-239.49q99-99.48 99-241Q820-622 721-721t-240.51-99q-141.52 0-241 99Q140-622 140-480.49q0 141.52 99.49 241 99.48 99.49 241 99.49ZM480-480Z"/></svg>Where it started</div>
+  <h2>One trip to Japan, three apps, and every place typed in twice.</h2>
+  <p class="lead">We opened the project with a trip we all recognised: a couple planning Tokyo, from the first reel to the airport gate. Nothing in it is unusual, which is the point.</p>
+  <div class="story">
+    <figure><img src="img/story-reel.webp" width="1600" height="900" alt="A TikTok notification: his wife has sent a reel of Tokyo Disneyland" loading="lazy"><figcaption><b>18 Jun</b>It starts with a reel. By the end of the week every feed is Japan, and the flights get booked.</figcaption></figure>
+    <figure><img src="img/story-planning.webp" width="1600" height="900" alt="Planning day: a vlog on the laptop, Google Maps and a spreadsheet on the monitor, TikTok on the phone" loading="lazy"><figcaption><b>12 Sep</b>Planning day: a vlog on the laptop, Maps and a sheet on the monitor, TikTok on the phone.</figcaption></figure>
+    <figure><img src="img/story-threeapps.webp" width="1600" height="900" alt="Arrows show places moving from YouTube and TikTok into Google Maps, then into Google Sheets" loading="lazy"><figcaption><b>20 Sep</b>Each place is typed into Maps, then typed again, row by row, into the sheet.</figcaption></figure>
+    <figure><img src="img/story-sheet.webp" width="1600" height="900" alt="The finished spreadsheet with one column per day of the trip" loading="lazy"><figcaption><b>21 Nov</b>Weeks later the plan is done, and it lives in a spreadsheet, not a map.</figcaption></figure>
+  </div>
+</div></div>
+
+<!-- PAIN POINTS -->
+<div class="sheet"><div class="in">
+  <div class="label"><svg class="i" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M480-281q14 0 24.5-10.5T515-316q0-14-10.5-24.5T480-351q-14 0-24.5 10.5T445-316q0 14 10.5 24.5T480-281Zm21.5-152.5Q510-442 510-455v-203q0-13-8.5-21.5T480-688q-13 0-21.5 8.5T450-658v203q0 13 8.5 21.5T480-425q13 0 21.5-8.5ZM355-120q-12 0-23.5-5T312-138L138-312q-8-8-13-19.5t-5-23.5v-250q0-12 5-23.5t13-19.5l174-174q8-8 19.5-13t23.5-5h250q12 0 23.5 5t19.5 13l174 174q8 8 13 19.5t5 23.5v250q0 12-5 23.5T822-312L648-138q-8 8-19.5 13t-23.5 5H355Zm0-60h250l175-175v-250L605-780H355L180-605v250l175 175Zm125-300Z"/></svg>Define: two pain points</div>
+  <h2>The story matched what 55 people told us.</h2>
+  <p class="lead">We checked both moments against our four interviews and the 55-person survey from part 1, of whom 42 actively plan trips.</p>
+  <div class="pains">
+    <div class="pain">
+      <div class="k">Pain point 1 · validated</div>
+      <h3>Every place is moved by hand, twice.</h3>
+      <div class="pnums">
+        <div><b>84%</b><span>of Maps savers retype the same places somewhere else</span><small>Survey · 26 / 31</small></div>
+        <div><b>62%</b><span>of all active planners handle every place twice</span><small>Survey · 26 / 42</small></div>
+      </div>
+      <blockquote>“I pin some places on the Google map… before I actually put it on my planner, the Excel sheet itself.”</blockquote>
+      <cite>P1, interview</cite>
+    </div>
+    <div class="pain">
+      <div class="k">Pain point 2 · strongly validated</div>
+      <h3>The plan ends up in a sheet, not a map.</h3>
+      <div class="pnums">
+        <div><b>76%</b><span>chose scheduling or logistics as a top challenge</span><small>Survey · 32 / 42</small></div>
+        <div><b>84%</b><span>rate a tool that sorts pins into days as helpful</span><small>Survey · 46 / 55</small></div>
+        <div><b>31%</b><span>raised it in their own words, unprompted</span><small>Open text · 17 / 55</small></div>
+      </div>
+      <blockquote>“I have all these places on Google Maps, but there's no efficient way of organizing them into… day by day.”</blockquote>
+      <cite>P4, interview</cite>
+    </div>
+  </div>
+</div></div>
+
+<!-- LANDSCAPE -->
+<div class="sheet"><div class="in">
+  <div class="label"><svg class="i" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M378-329q-108.16 0-183.08-75Q120-479 120-585t75-181q75-75 181.5-75t181 75Q632-691 632-584.85 632-542 618-502q-14 40-42 75l242 240q9 8.56 9 21.78T818-143q-9 9-22.22 9-13.22 0-21.78-9L533-384q-30 26-69.96 40.5Q423.08-329 378-329Zm-1-60q81.25 0 138.13-57.5Q572-504 572-585t-56.87-138.5Q458.25-781 377-781q-82.08 0-139.54 57.5Q180-666 180-585t57.46 138.5Q294.92-389 377-389Z"/></svg>Discover: desk research</div>
+  <h2>Rivals replace the sheet, then send you back to Maps.</h2>
+  <p class="lead">It isn't just our participants. Planning a trip is long and scattered, and the apps that promise to fix it still lean on Google Maps.</p>
+  <div class="figs">
+    <div class="fg"><div class="hd">Steps</div><div class="n">65</div><p>touchpoints before a trip is booked, up from 45 in 2018.</p><small>McKinsey &amp; Skift Research, 2026</small></div>
+    <div class="fg"><div class="hd">Hours</div><div class="n">16 hrs</div><p>to plan and book one trip: two full work days.</p><small>Priceline, 2024 (US)</small></div>
+    <div class="fg"><div class="hd">Tools</div><div class="n">2.3</div><p>ways to keep track of places, on average.</p><small>Our survey · 42 active planners</small></div>
+  </div>
+  <div class="rival">
+    <div class="rv">
+      <h3>Wanderlog pitches itself as the spreadsheet replacement</h3>
+      <p>Itinerary and map in one view, drag places between days, a route optimiser. Yet its own pages point back to Google Maps.</p>
+      <div class="pnums">
+        <div><b>3.3M</b><span>installs on Google Play</span><small>AppGoblin, 2025</small></div>
+        <div><b>40,000</b><span>use its Chrome extension to save Google Maps places</span><small>Chrome Web Store</small></div>
+        <div><b>~$1M</b><span>estimated revenue a year</span><small>GetLatka, Jun 2024</small></div>
+      </div>
+    </div>
+    <div class="vs"><b>The places already live in Google Maps. The plan doesn't.</b><p>74% of our active planners save places in Maps lists. For directions, even Wanderlog sends people back to Maps. So we built the plan where the pins already are.</p></div>
+  </div>
+</div></div>
+
+<!-- HMW + PRINCIPLES -->
+<div class="sheet"><div class="in">
+  <div class="label"><svg class="i" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M180-180h44l472-471-44-44-472 471v44Zm-30 60q-13 0-21.5-8.5T120-150v-73q0-12 5-23.5t13-19.5l557-556q8-8 19-12.5t23-4.5q11 0 22 4.5t20 12.5l44 44q9 9 13 20t4 22q0 11-4.5 22.5T823-694L266-138q-8 8-19.5 13t-23.5 5h-73Zm629-617-41-41 41 41Zm-105 64-22-22 44 44-22-22Z"/></svg>Our challenge, and what we designed for</div>
+  <p class="hmwq">How might we help active planners turn the places they've already saved into a realistic day-by-day plan they can still shape, without rebuilding it in a spreadsheet?</p>
+  <div class="prs">
+    <div class="pr"><span class="n">1</span><div><h3>One tool, not many.</h3><p>Every feature should replace a trip to another app: the spreadsheet, the notes app, the group chat, the booking site.</p></div><span class="from"><svg class="i" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M480-281q14 0 24.5-10.5T515-316q0-14-10.5-24.5T480-351q-14 0-24.5 10.5T445-316q0 14 10.5 24.5T480-281Zm21.5-152.5Q510-442 510-455v-203q0-13-8.5-21.5T480-688q-13 0-21.5 8.5T450-658v203q0 13 8.5 21.5T480-425q13 0 21.5-8.5ZM355-120q-12 0-23.5-5T312-138L138-312q-8-8-13-19.5t-5-23.5v-250q0-12 5-23.5t13-19.5l174-174q8-8 19.5-13t23.5-5h250q12 0 23.5 5t19.5 13l174 174q8 8 13 19.5t5 23.5v250q0 12-5 23.5T822-312L648-138q-8 8-19.5 13t-23.5 5H355Zm0-60h250l175-175v-250L605-780H355L180-605v250l175 175Zm125-300Z"/></svg>From pain points 1 and 2</span></div>
+    <div class="pr"><span class="n">2</span><div><h3>Start from what they already have.</h3><p>Saved lists, or a plan someone else made. Never a blank page.</p></div><span class="from"><svg class="i" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M480-281q14 0 24.5-10.5T515-316q0-14-10.5-24.5T480-351q-14 0-24.5 10.5T445-316q0 14 10.5 24.5T480-281Zm21.5-152.5Q510-442 510-455v-203q0-13-8.5-21.5T480-688q-13 0-21.5 8.5T450-658v203q0 13 8.5 21.5T480-425q13 0 21.5-8.5ZM355-120q-12 0-23.5-5T312-138L138-312q-8-8-13-19.5t-5-23.5v-250q0-12 5-23.5t13-19.5l174-174q8-8 19.5-13t23.5-5h250q12 0 23.5 5t19.5 13l174 174q8 8 13 19.5t5 23.5v250q0 12-5 23.5T822-312L648-138q-8 8-19.5 13t-23.5 5H355Zm0-60h250l175-175v-250L605-780H355L180-605v250l175 175Zm125-300Z"/></svg>From the research insight</span></div>
+    <div class="pr"><span class="n">3</span><div><h3>Built for the group planner.</h3><p>A first draft the group can edit together, not a final answer handed down.</p></div><span class="from"><svg class="i" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M480-281q14 0 24.5-10.5T515-316q0-14-10.5-24.5T480-351q-14 0-24.5 10.5T445-316q0 14 10.5 24.5T480-281Zm21.5-152.5Q510-442 510-455v-203q0-13-8.5-21.5T480-688q-13 0-21.5 8.5T450-658v203q0 13 8.5 21.5T480-425q13 0 21.5-8.5ZM355-120q-12 0-23.5-5T312-138L138-312q-8-8-13-19.5t-5-23.5v-250q0-12 5-23.5t13-19.5l174-174q8-8 19.5-13t23.5-5h250q12 0 23.5 5t19.5 13l174 174q8 8 13 19.5t5 23.5v250q0 12-5 23.5T822-312L648-138q-8 8-19.5 13t-23.5 5H355Zm0-60h250l175-175v-250L605-780H355L180-605v250l175 175Zm125-300Z"/></svg>From the interviews</span></div>
+    <div class="pr"><span class="n">4</span><div><h3>Feel like Google Maps.</h3><p>Use Maps' own patterns and words, so testers judge the idea and not an unfamiliar interface.</p></div><span class="from"><svg class="i" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M480-281q14 0 24.5-10.5T515-316q0-14-10.5-24.5T480-351q-14 0-24.5 10.5T445-316q0 14 10.5 24.5T480-281Zm21.5-152.5Q510-442 510-455v-203q0-13-8.5-21.5T480-688q-13 0-21.5 8.5T450-658v203q0 13 8.5 21.5T480-425q13 0 21.5-8.5ZM355-120q-12 0-23.5-5T312-138L138-312q-8-8-13-19.5t-5-23.5v-250q0-12 5-23.5t13-19.5l174-174q8-8 19.5-13t23.5-5h250q12 0 23.5 5t19.5 13l174 174q8 8 13 19.5t5 23.5v250q0 12-5 23.5T822-312L648-138q-8 8-19.5 13t-23.5 5H355Zm0-60h250l175-175v-250L605-780H355L180-605v250l175 175Zm125-300Z"/></svg>From our test design</span></div>
+    <div class="pr"><span class="n">5</span><div><h3>Honest data.</h3><p>Anything sample or simulated is labelled where it appears.</p></div><span class="from"><svg class="i" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M480-281q14 0 24.5-10.5T515-316q0-14-10.5-24.5T480-351q-14 0-24.5 10.5T445-316q0 14 10.5 24.5T480-281Zm21.5-152.5Q510-442 510-455v-203q0-13-8.5-21.5T480-688q-13 0-21.5 8.5T450-658v203q0 13 8.5 21.5T480-425q13 0 21.5-8.5ZM355-120q-12 0-23.5-5T312-138L138-312q-8-8-13-19.5t-5-23.5v-250q0-12 5-23.5t13-19.5l174-174q8-8 19.5-13t23.5-5h250q12 0 23.5 5t19.5 13l174 174q8 8 13 19.5t5 23.5v250q0 12-5 23.5T822-312L648-138q-8 8-19.5 13t-23.5 5H355Zm0-60h250l175-175v-250L605-780H355L180-605v250l175 175Zm125-300Z"/></svg>From desk research: trust</span></div>
+  </div>
+</div></div>
+
+<!-- DEVELOP -->
+<div class="sheet"><div class="in">
+  <div class="label"><svg class="i" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M380-490h184v49q0 10 9.5 14t16.5-3l69-69q9-9 9-21.5t-9-21.5l-69-69q-7-7-16.5-3t-9.5 14v50H350q-13 0-21.5 8.5T320-520v130q0 13 8.5 21.5T350-360q13 0 21.5-8.5T380-390v-100ZM480-77q-12 0-23.5-4T437-93L93-437q-8-8-12-19.5T77-480q0-12 4-23.5T93-523l344-344q8-8 19.5-12t23.5-4q12 0 23.5 4t19.5 12l344 344q8 8 12 19.5t4 23.5q0 12-4 23.5T867-437L523-93q-8 8-19.5 12T480-77Z"/></svg>Develop: early builds and flows</div>
+  <h2>Three builds before the one we tested.</h2>
+  <p class="lead">Each build answered one question about the concept, and what we learned from one became the starting point for the next.</p>
+  <div class="builds">
+    <div class="bd"><img src="img/e-make.webp" alt="Figma Make build with a map made of Google Maps screenshots" loading="lazy"><div class="tx"><div class="dt">Build 1 · Figma Make · 6 Nov</div><h3>A map made of screenshots</h3><p>Live map tiles wouldn't load in Figma Make, so real Google Maps screenshots stood in for the map.</p></div></div>
+    <div class="bd"><img src="img/e-redesign.webp" alt="Coded build with a 3D map and trip settings" loading="lazy"><div class="tx"><div class="dt">Build 2 · Coded</div><h3>Two ways to start</h3><p>A coded version with a 3D map: set dates and a pace, then pick saved lists or start from someone else's plan.</p></div></div>
+    <div class="bd"><img src="img/e-v10.webp" alt="Baseline build with day cards on a real map" loading="lazy"><div class="tx"><div class="dt">Build 3 · Baseline v1.0 · 9 Nov</div><h3>Day cards on a real map</h3><p>The Figma Make design running on a bundled map, with day cards, stop times and travel legs.</p></div></div>
+  </div>
+  <div class="flow"><div class="hd"><b>Task flow 1 · From saved lists to a shared 7-day plan</b><span>Plan → New plan → 4 saved lists → Trip details → Share</span></div><img src="img/flow-t1.webp" alt="Task flow from saved lists to a shared plan" loading="lazy"></div>
+  <div class="flow" style="margin-top:16px"><div class="hd"><b>Task flow 2 · From someone else's published plan</b><span>Through New plan, or through Explore</span></div><img src="img/flow-t2.webp" alt="Task flow from a published plan" loading="lazy"></div>
+</div></div>
+
+<!-- SOLUTION -->
+<div class="sheet"><div class="in">
+  <div class="label"><svg class="i" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M480-880q20 190 120 290t280 110q-180 20-280 120T480-80q-20-190-120-280T80-480q180-10 280-110t120-290Z"/></svg>
+The solution</div>
+  <h2>You saved the places. Google Plan plans the days.</h2>
+  <p class="lead">From four saved lists to a seven-day plan in Google Maps, in about 30 seconds.</p>
+  <figure class="vid" style="margin-left:0;margin-right:0"><video data-play src="media/pins-to-plan-v1.mp4" poster="media/pins-to-plan-v1-poster.jpg" muted loop playsinline controls preload="metadata" aria-label="Demo: saved pins become a day-by-day plan in Google Maps"></video></figure>
+
+  <div class="chap"><div>
+    <div class="k">01 · Pins to a plan</div>
+    <h3>Saved lists become days.</h3>
+    <p>Pick the lists, set the number of days and a pace. Google Plan groups places by area and orders each day for public transport.</p>
+    <ul><li><svg class="i" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M480-159q133-121 196.5-219.5T740-552q0-118-75.5-193T480-820q-109 0-184.5 75T220-552q0 75 65 173.5T480-159Zm-21.5 55.5Q448-107 440-115q-42-38-91-87.5T258-309q-42-57-70-119t-28-124q0-150 96.5-239T480-880q127 0 223.5 89T800-552q0 62-28 124t-70 119q-42 57-91 106.5T520-115q-8 8-18.5 11.5T480-100q-11 0-21.5-3.5ZM480-560Zm49.5 49.5Q550-531 550-560t-20.5-49.5Q509-630 480-630t-49.5 20.5Q410-589 410-560t20.5 49.5Q451-490 480-490t49.5-20.5Z"/></svg>Places grouped into day-sized neighbourhoods</li><li><svg class="i" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M302-202v39q0 18-12.5 30.5T259-120q-18 0-30.5-12.5T216-163v-68q-29-16-42.5-46T160-341v-397q0-74 76.5-108T481-880q166 0 242.5 34T800-738v397q0 34-13.5 64T744-231v68q0 18-12.5 30.5T701-120q-18 0-30.5-12.5T658-163v-39H302Zm179-562h259-520 261Zm177 293H220h520-82Zm-438-60h520v-173H220v173Zm145 203q16-16 16-39t-16-39q-16-16-39-16t-39 16q-16 16-16 39t16 39q16 16 39 16t39-16Zm308 0q16-16 16-39t-16-39q-16-16-39-16t-39 16q-16 16-16 39t16 39q16 16 39 16t39-16ZM220-764h520q-24-26-92-41t-167-15q-118 0-181 13.5T220-764Zm82 502h356q35 0 58.5-27t23.5-62v-120H220v120q0 35 23.5 62t58.5 27Z"/></svg>Travel time and route between every stop</li><li><svg class="i" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="m480-240-196 84q-30 13-57-4.76-27-17.75-27-50.24v-574q0-24 18-42t42-18h440q24 0 42 18t18 42v574q0 32.49-27 50.24Q706-143 676-156l-196-84Zm0-64 220 93v-574H260v574l220-93Zm0-481H260h440-220Z"/></svg>Places that don't fit go to Unused pins, never deleted</li></ul>
+    <span class="from"><svg class="i" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M480-281q14 0 24.5-10.5T515-316q0-14-10.5-24.5T480-351q-14 0-24.5 10.5T445-316q0 14 10.5 24.5T480-281Zm21.5-152.5Q510-442 510-455v-203q0-13-8.5-21.5T480-688q-13 0-21.5 8.5T450-658v203q0 13 8.5 21.5T480-425q13 0 21.5-8.5ZM355-120q-12 0-23.5-5T312-138L138-312q-8-8-13-19.5t-5-23.5v-250q0-12 5-23.5t13-19.5l174-174q8-8 19.5-13t23.5-5h250q12 0 23.5 5t19.5 13l174 174q8 8 13 19.5t5 23.5v250q0 12-5 23.5T822-312L648-138q-8 8-19.5 13t-23.5 5H355Zm0-60h250l175-175v-250L605-780H355L180-605v250l175 175Zm125-300Z"/></svg>Pain point 2 · the plan ends up in a sheet</span>
+  </div><div class="shot"><img src="img/s-overview.webp" alt="Plan overview with days and a map" loading="lazy"></div></div>
+
+  <div class="chap"><div>
+    <div class="k">02 · No spreadsheet</div>
+    <h3>The plan does what the sheet did.</h3>
+    <p>The whole trip sits on one page. Drag a stop to reorder it or move it to another day, and the times update.</p>
+    <ul><li><svg class="i" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M331.5-458.5Q323-467 323-480v-286L223-666q-9 9-21 9t-21-9q-9-9-9-21t9-21l151-151q5-5 10-7t11-2q6 0 11 2t10 7l151 151q9 9 9 21t-9 21q-9 9-21 9t-21-9L383-766v286q0 13-8.5 21.5T353-450q-13 0-21.5-8.5ZM596-94q-5-2-10-7L435-252q-9-9-9-21t9-21q9-9 21-9t21 9l100 100v-286q0-13 8.5-21.5T607-510q13 0 21.5 8.5T637-480v286l100-100q9-9 21-9t21 9q9 9 9 21t-9 21L628-101q-5 5-10 7t-11 2q-6 0-11-2Z"/></svg>Drag to reorder, or move a stop to another day</li><li><svg class="i" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M528-248.18q-28-28.19-28-69Q500-358 528.18-386q28.19-28 69-28Q638-414 666-385.82q28 28.19 28 69Q694-276 665.82-248q-28.19 28-69 28Q556-220 528-248.18ZM180-80q-24 0-42-18t-18-42v-620q0-24 18-42t42-18h65v-28q0-13.6 9-22.8 9-9.2 23.02-9.2t23.5 9.2Q310-861.6 310-848v28h340v-28q0-13.6 9-22.8 9-9.2 23.02-9.2t23.5 9.2Q715-861.6 715-848v28h65q24 0 42 18t18 42v620q0 24-18 42t-42 18H180Zm0-60h600v-430H180v430Zm0-490h600v-130H180v130Zm0 0v-130 130Z"/></svg>"Still to do" checklist: dates, hotels, flights and trains</li><li><svg class="i" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M285-600v-250q0-12.75 8.68-21.38 8.67-8.62 21.5-8.62 12.82 0 21.32 8.62 8.5 8.63 8.5 21.38v250h65v-250q0-12.75 8.68-21.38 8.67-8.62 21.5-8.62 12.82 0 21.32 8.62 8.5 8.63 8.5 21.38v249.73q0 58.27-36.5 99.77Q397-459 345-448v338q0 12.75-8.68 21.37-8.67 8.63-21.5 8.63-12.82 0-21.32-8.63Q285-97.25 285-110v-338q-52-11-88.5-52.5T160-600.27V-850q0-12.75 8.68-21.38 8.67-8.62 21.5-8.62 12.82 0 21.32 8.62 8.5 8.63 8.5 21.38v250h65Zm415 200h-85q-12.75 0-21.37-8.63Q585-417.25 585-430v-275q0-69 42.5-122t98.5-53q14 0 24 10.13T760-846v736q0 12.75-8.68 21.37-8.67 8.63-21.5 8.63-12.82 0-21.32-8.63Q700-97.25 700-110v-290Z"/></svg>Meal gaps suggested where a day runs long</li></ul>
+    <span class="from"><svg class="i" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M480-281q14 0 24.5-10.5T515-316q0-14-10.5-24.5T480-351q-14 0-24.5 10.5T445-316q0 14 10.5 24.5T480-281Zm21.5-152.5Q510-442 510-455v-203q0-13-8.5-21.5T480-688q-13 0-21.5 8.5T450-658v203q0 13 8.5 21.5T480-425q13 0 21.5-8.5ZM355-120q-12 0-23.5-5T312-138L138-312q-8-8-13-19.5t-5-23.5v-250q0-12 5-23.5t13-19.5l174-174q8-8 19.5-13t23.5-5h250q12 0 23.5 5t19.5 13l174 174q8 8 13 19.5t5 23.5v250q0 12-5 23.5T822-312L648-138q-8 8-19.5 13t-23.5 5H355Zm0-60h250l175-175v-250L605-780H355L180-605v250l175 175Zm125-300Z"/></svg>Pain point 1 · every place moved twice</span>
+  </div><div class="shot"><img src="img/s-todo.webp" alt="Plan with a still-to-do checklist" loading="lazy"></div></div>
+
+  <div class="chap"><div>
+    <div class="k">03 · Plan together</div>
+    <h3>A first draft for the group.</h3>
+    <p>Share the plan as view-only or editable. Each change a companion makes shows their avatar, so the lead planner sees who added what.</p>
+    <ul><li><svg class="i" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M30-240q-12.75 0-21.37-8.63Q0-257.25 0-270v-23q0-38.57 41.5-62.78Q83-380 150.38-380q12.16 0 23.39.5t22.23 2.15q-8 17.35-12 35.17-4 17.81-4 37.18v65H30Zm240 0q-12.75 0-21.37-8.63Q240-257.25 240-270v-35q0-32 17.5-58.5T307-410q32-20 76.5-30t96.5-10q53 0 97.5 10t76.5 30q32 20 49 46.5t17 58.5v35q0 12.75-8.62 21.37Q702.75-240 690-240H270Zm510 0v-65q0-19.86-3.5-37.43T765-377.27q11-1.73 22.17-2.23 11.17-.5 22.83-.5 67.5 0 108.75 23.77T960-293v23q0 12.75-8.62 21.37Q942.75-240 930-240H780Zm-480-60h360v-6q0-37-50.5-60.5T480-390q-79 0-129.5 23.5T300-305v5ZM149.57-410q-28.57 0-49.07-20.56Q80-451.13 80-480q0-29 20.56-49.5Q121.13-550 150-550q29 0 49.5 20.5t20.5 49.93q0 28.57-20.5 49.07T149.57-410Zm660 0q-28.57 0-49.07-20.56Q740-451.13 740-480q0-29 20.56-49.5Q781.13-550 810-550q29 0 49.5 20.5t20.5 49.93q0 28.57-20.5 49.07T809.57-410ZM480-480q-50 0-85-35t-35-85q0-51 35-85.5t85-34.5q51 0 85.5 34.5T600-600q0 50-34.5 85T480-480Zm.35-60Q506-540 523-557.35t17-43Q540-626 522.85-643t-42.5-17q-25.35 0-42.85 17.15t-17.5 42.5q0 25.35 17.35 42.85t43 17.5ZM480-300Zm0-300Z"/></svg>Viewer or editor access, like Google Docs</li><li><svg class="i" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M480-480Zm.27 400q-82.74 0-155.5-31.5Q252-143 197.5-197.5t-86-127.27Q80-397.53 80-480.27 80-563 111.6-636q31.6-73 85.77-127 54.17-54 127.4-85.5T480-880q39 0 75.43 7 36.42 7 70.57 21 17 7 21 18.5t0 22.5q-4 11-13.5 16.5t-21.5.5q-31-13-64-19.5t-68-6.5q-141.31 0-240.66 99Q140-622 140-480.49q0 141.52 99.49 241 99.48 99.49 241 99.49Q622-140 721-239.34q99-99.35 99-240.66 0-23.67-3-47.33Q814-551 807-574q-4-13 3-22t18.19-12q11.18-3 22 2.5Q861-600 866-584q7 25 10.5 50.92T880-480q0 82-31.5 155.23-31.5 73.23-85.5 127.4T636-111.6Q563-80 480.27-80ZM810-770h-60q-12.75 0-21.37-8.68-8.63-8.67-8.63-21.5 0-12.82 8.63-21.32 8.62-8.5 21.37-8.5h60v-60q0-12.75 8.68-21.38 8.67-8.62 21.5-8.62 12.82 0 21.32 8.62 8.5 8.63 8.5 21.38v60h60q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32-8.63 8.5-21.38 8.5h-60v60q0 12.75-8.68 21.37-8.67 8.63-21.5 8.63-12.82 0-21.32-8.63-8.5-8.62-8.5-21.37v-60ZM626-533q22.5 0 38.25-15.5T680-587q0-23-15.75-38.5T626-641q-22.5 0-38.25 15.5T572-587q0 23 15.75 38.5T626-533Zm-292 0q22.5 0 38.25-15.5T388-587q0-23-15.75-38.5T334-641q-22.5 0-38.25 15.5T280-587q0 23 15.75 38.5T334-533Zm145.5 272q57.5 0 106-26t78.5-72.4q6-11.6-.75-22.6-6.75-11-20.25-11H316.92q-13.92 0-20.42 11-6.5 11-.5 22.6 30 46.4 78.5 72.4 48.5 26 105 26Z"/></svg>Companions' changes marked with their avatar</li></ul>
+    <span class="from"><svg class="i" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M480-281q14 0 24.5-10.5T515-316q0-14-10.5-24.5T480-351q-14 0-24.5 10.5T445-316q0 14 10.5 24.5T480-281Zm21.5-152.5Q510-442 510-455v-203q0-13-8.5-21.5T480-688q-13 0-21.5 8.5T450-658v203q0 13 8.5 21.5T480-425q13 0 21.5-8.5ZM355-120q-12 0-23.5-5T312-138L138-312q-8-8-13-19.5t-5-23.5v-250q0-12 5-23.5t13-19.5l174-174q8-8 19.5-13t23.5-5h250q12 0 23.5 5t19.5 13l174 174q8 8 13 19.5t5 23.5v250q0 12-5 23.5T822-312L648-138q-8 8-19.5 13t-23.5 5H355Zm0-60h250l175-175v-250L605-780H355L180-605v250l175 175Zm125-300Z"/></svg>From the interviews · groups struggle to agree</span>
+  </div><div class="shot"><img src="img/s-share.webp" alt="Share sheet with viewer and editor access" loading="lazy"></div></div>
+
+  <div class="chap"><div>
+    <div class="k">04 · Stay in control</div>
+    <h3>Generated, but never fixed.</h3>
+    <p>Every stop can be edited in place. Lock the plan when it's ready, so nothing moves by accident.</p>
+    <ul><li><svg class="i" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M180-180h44l472-471-44-44-472 471v44Zm-30 60q-13 0-21.5-8.5T120-150v-73q0-12 5-23.5t13-19.5l557-556q8-8 19-12.5t23-4.5q11 0 22 4.5t20 12.5l44 44q9 9 13 20t4 22q0 11-4.5 22.5T823-694L266-138q-8 8-19.5 13t-23.5 5h-73Zm629-617-41-41 41 41Zm-105 64-22-22 44 44-22-22Z"/></svg>Inline edits for start time, hotel and travel mode</li><li><svg class="i" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M382.5-489.5Q343-529 343-587t39.5-97.5Q422-724 480-724t97.5 39.5Q617-645 617-587t-39.5 97.5Q538-450 480-450t-97.5-39.5Zm153-42Q557-553 557-587t-21.5-55.5Q514-664 480-664t-55.5 21.5Q403-621 403-587t21.5 55.5Q446-510 480-510t55.5-21.5ZM480-480Zm0-337-260 98v196q0 63 17.5 120.5T287-296q46-25 93.5-37.5T480-346q52 0 99.5 12.5T673-296q32-49 49.5-106.5T740-523v-196l-260-98Zm-78 541q-39 10-77 30 32 35 71 61.5t84 41.5q45-15 84-41.5t71-61.5q-38-20-77-30t-78-10q-39 0-78 10Zm68.5 191q-4.5-1-9.5-3-139-47-220-168.5T160-523v-196q0-19 11-34.5t28-22.5l260-97q11-4 21-4t21 4l260 97q17 7 28 22.5t11 34.5v196q0 145-81 266.5T499-88q-5 2-9.5 3t-9.5 1q-5 0-9.5-1Z"/></svg>Lock when it's ready, unlock to change it</li></ul>
+    <span class="from"><svg class="i" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M480-281q14 0 24.5-10.5T515-316q0-14-10.5-24.5T480-351q-14 0-24.5 10.5T445-316q0 14 10.5 24.5T480-281Zm21.5-152.5Q510-442 510-455v-203q0-13-8.5-21.5T480-688q-13 0-21.5 8.5T450-658v203q0 13 8.5 21.5T480-425q13 0 21.5-8.5ZM355-120q-12 0-23.5-5T312-138L138-312q-8-8-13-19.5t-5-23.5v-250q0-12 5-23.5t13-19.5l174-174q8-8 19.5-13t23.5-5h250q12 0 23.5 5t19.5 13l174 174q8 8 13 19.5t5 23.5v250q0 12-5 23.5T822-312L648-138q-8 8-19.5 13t-23.5 5H355Zm0-60h250l175-175v-250L605-780H355L180-605v250l175 175Zm125-300Z"/></svg>From the survey · spreadsheet planners want control</span>
+  </div><div class="shot"><img src="img/s-lock.webp" alt="Locked plan" loading="lazy"></div></div>
+
+  <div class="chap"><div>
+    <div class="k">05 · Start from someone else's</div>
+    <h3>No saved pins? Use a published plan.</h3>
+    <p>Explore plans other travellers published, by country and city. Use one, then change it to suit you.</p>
+    <ul><li><svg class="i" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="m330-311 213-66q14-5 24-15t15-24l66-213q3-8.64-3.5-15.32T629-648l-213 66q-14 5-24 15t-15 24l-66 213q-3 8.64 3.5 15.32T330-311Zm149.76-129q-16.76 0-28.26-11.74-11.5-11.73-11.5-28.5 0-16.76 11.74-28.26 11.73-11.5 28.5-11.5 16.76 0 28.26 11.74 11.5 11.73 11.5 28.5 0 16.76-11.74 28.26-11.73 11.5-28.5 11.5Zm.51 360q-82.74 0-155.5-31.5Q252-143 197.5-197.5t-86-127.34Q80-397.68 80-480.5t31.5-155.66Q143-709 197.5-763t127.34-85.5Q397.68-880 480.5-880t155.66 31.5Q709-817 763-763t85.5 127Q880-563 880-480.27q0 82.74-31.5 155.5Q817-252 763-197.68q-54 54.31-127 86Q563-80 480.27-80Zm.22-60Q622-140 721-239.49q99-99.48 99-241Q820-622 721-721t-240.51-99q-141.52 0-241 99Q140-622 140-480.49q0 141.52 99.49 241 99.48 99.49 241 99.49ZM480-480Z"/></svg>Browse by country, city and creator</li><li><svg class="i" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M458.19-144Q447-148 439-156l-53-49Q262-320 171-424.5T80-643q0-90.15 60.5-150.58Q201-854 290-854q51 0 101 24.5t89 80.5q44-56 91-80.5t99-24.5q89 0 149.5 60.42Q880-733.15 880-643q0 114-91 218.5T574-205l-53 49q-8.25 8.38-19.12 12.19Q491-140 480.19-140q-10.8 0-22-4ZM454-683q-27-49-71-80t-93-31q-66 0-108 42.5t-42 108.93q0 57.57 38.88 121.22 38.88 63.66 93 123.5Q326-338 384-286.5q58 51.5 96 86.5 38-34 96-86t112-112.5q54-60.5 93-124.19T820-643q0-66-42.5-108.5T670-794q-50 0-93.5 30.5T504-683q-5 8-11 11.5t-14 3.5q-8 0-14.5-3.5T454-683Zm26 186Z"/></svg>Like, save and share plans</li></ul>
+    <span class="from"><svg class="i" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M480-281q14 0 24.5-10.5T515-316q0-14-10.5-24.5T480-351q-14 0-24.5 10.5T445-316q0 14 10.5 24.5T480-281Zm21.5-152.5Q510-442 510-455v-203q0-13-8.5-21.5T480-688q-13 0-21.5 8.5T450-658v203q0 13 8.5 21.5T480-425q13 0 21.5-8.5ZM355-120q-12 0-23.5-5T312-138L138-312q-8-8-13-19.5t-5-23.5v-250q0-12 5-23.5t13-19.5l174-174q8-8 19.5-13t23.5-5h250q12 0 23.5 5t19.5 13l174 174q8 8 13 19.5t5 23.5v250q0 12-5 23.5T822-312L648-138q-8 8-19.5 13t-23.5 5H355Zm0-60h250l175-175v-250L605-780H355L180-605v250l175 175Zm125-300Z"/></svg>From the survey · passive planners avoid the effort</span>
+  </div><div class="shot"><img src="img/s-usepub.webp" alt="A published plan ready to use" loading="lazy"></div></div>
+
+  <h3 style="margin-top:56px;font:500 22px/28px var(--f)">On the trip and after</h3>
+  <div class="trio">
+    <div><div class="shot"><img src="img/s-directions.webp" alt="Directions between two stops" loading="lazy"></div><b>Directions</b><span>Each leg opens in Maps directions, with transit details.</span></div>
+    <div><div class="shot"><img src="img/s-summary.webp" alt="Day summary on the map" loading="lazy"></div><b>Day summary</b><span>The day's route played back on the map, with things to check before you go.</span></div>
+    <div><div class="shot"><img src="img/s-recap.webp" alt="Trip recap card" loading="lazy"></div><b>Trip recap</b><span>A story-sized card of the trip to save or share. Tracking is simulated.</span></div>
+  </div>
+
+  <div class="side">
+    <div><h3>Tips only when you ask for them</h3><p>Coach marks walk through each page, but they open only from Show tips, so they never interrupt a first look, or a tester.</p></div>
+    <video data-play src="media/coach-marks-v1.mp4" poster="media/coach-marks-v1-poster.jpg" muted loop playsinline preload="none" aria-label="Coach marks walking through the plan page"></video>
+  </div>
+
+  <div class="fhd">Before and after<span>Steps drawn from interviews P1–P4 and our survey</span></div>
+  <div class="flowrow">
+    <div class="who"><b>2 apps</b><span>5 steps, for every place</span></div>
+    <div class="st"><b>Social media</b><span>finds places in vlogs and posts</span></div>
+    <div class="st"><b>Maps</b><span>pins each place</span></div>
+    <div class="st"><b>Sheet</b><span>keys each place into a day</span></div>
+    <div class="st"><b>Maps, again</b><span>checks distance and hours</span></div>
+    <div class="st"><b>Sheet, again</b><span>re-sorts the days by hand</span></div>
+  </div>
+  <div class="flowrow after">
+    <div class="who"><b>1 app</b><span>3 steps, once per trip</span></div>
+    <div class="st"><b>Social media</b><span>finds places in vlogs and posts</span></div>
+    <div class="st"><b>Maps</b><span>saves places from social and Search</span></div>
+    <div class="st"><b>Google Plan</b><span>sorts saved places into days</span></div>
+    <div class="st"><b>Google Plan</b><span>drag to shape each day</span></div>
+    <div class="st gap"><b>No sheet</b><span>no back and forth</span></div>
+  </div>
+</div></div>
+
+<!-- ITERATION -->
+<div class="sheet"><div class="in">
+  <div class="label"><svg class="i" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M480-160q-133 0-226.5-93.5T160-480q0-133 93.5-226.5T480-800q85 0 149 34.5T740-671v-99q0-13 8.5-21.5T770-800q13 0 21.5 8.5T800-770v194q0 13-8.5 21.5T770-546H576q-13 0-21.5-8.5T546-576q0-13 8.5-21.5T576-606h138q-38-60-97-97t-137-37q-109 0-184.5 75.5T220-480q0 109 75.5 184.5T480-220q75 0 140-39.5T717-366q5-11 16.5-16.5t22.5-.5q12 5 16 16.5t-1 23.5q-39 84-117.5 133.5T480-160Z"/></svg>Develop: iteration</div>
+  <h2>29 versions in eight days.</h2>
+  <p class="lead">From v1.0 on 9 November to v1.28 on 16 November, each version kept a frozen copy, so every change could be compared against the baseline.</p>
+  <div class="tl">
+    <div class="tr"><span class="v">v1.3</span><div><b>Busyness labels instead of visitor counts</b><span>"Usually busy around 12 PM" helps a traveller plan the day. A visitor count doesn't, and we couldn't make it real.</span></div></div>
+    <div class="tr"><span class="v">v1.4</span><div><b>Never assume a hotel</b><span>The start of each day stays blank until the traveller sets it.</span></div></div>
+    <div class="tr"><span class="v">v1.14</span><div><b>The "Edit day" page went away</b><span>Editing moved onto the plan itself: drag, move, remove, with travel times updating straight away.</span></div></div>
+    <div class="tr"><span class="v">v1.15</span><div><b>See what your companions changed</b><span>Additions and removals carry the friend's avatar, so the group planner keeps track.</span></div></div>
+    <div class="tr"><span class="v">v1.16</span><div><b>No assumed dates</b><span>Holiday and closing-day checks wait until real dates are set.</span></div></div>
+    <div class="tr"><span class="v">v1.28</span><div><b>"Use" a plan, not "copy" it; tips only when asked</b><span>Wording that respects creators, and coach marks that open only from Show tips.</span></div></div>
+  </div>
+</div></div>
+
+<!-- TEST -->
+<div class="sheet"><div class="in">
+  <div class="label"><svg class="i" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M407-198q-12.75 0-21.37-8.68-8.63-8.67-8.63-21.5 0-12.82 8.63-21.32 8.62-8.5 21.37-8.5h403q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32-8.63 8.5-21.38 8.5H407Zm0-252q-12.75 0-21.37-8.68-8.63-8.67-8.63-21.5 0-12.82 8.63-21.32 8.62-8.5 21.37-8.5h403q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32-8.63 8.5-21.38 8.5H407Zm0-253q-12.75 0-21.37-8.68-8.63-8.67-8.63-21.5 0-12.82 8.63-21.32 8.62-8.5 21.37-8.5h403q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32-8.63 8.5-21.38 8.5H407ZM189-161q-28.05 0-48.02-19Q121-199 121-227.5t19.5-48q19.5-19.5 48-19.5t47.5 19.98q19 19.97 19 48.02 0 27.23-19.39 46.61Q216.23-161 189-161Zm0-252q-28.05 0-48.02-19.5Q121-452 121-480t19.98-47.5Q160.95-547 189-547q27.23 0 46.61 19.5Q255-508 255-480t-19.39 47.5Q216.23-413 189-413Zm-48.5-272.5Q121-705 121-733t19.5-47.5Q160-800 188-800t47.5 19.5Q255-761 255-733t-19.5 47.5Q216-666 188-666t-47.5-19.5Z"/></svg>Deliver: usability test</div>
+  <h2>People went to the map first, and missed the Plan button.</h2>
+  <p class="lead">An unmoderated Maze test of prototypes captured from v1.28, desktop against mobile, with three tasks: plan 7 days from 4 saved lists, share it with an editor, and make a Seoul plan from a creator's plan.</p>
+  <div class="finds">
+    <div class="fnd"><span class="k">First click</span><b>75%</b><p>could not find the Plan button. The entry point sat in the side menu, where nobody expected something new.</p></div>
+    <div class="fnd"><span class="k">Happy flow</span><b>Over 50%</b><p>of testers looked at the map before anything else, then hunted for a way in from there.</p></div>
+  </div>
+  <div class="fix">
+    <div class="txt"><div class="k">What we changed</div><h3>A “New” badge on the menu.</h3><p>A small red “New” marks where Plan lives, on both desktop and mobile, so the map-first habit leads people to it. Putting “Plan this trip” on every saved list is the next step on the roadmap.</p></div>
+    <div class="shots"><img src="img/test-mobile.webp" width="471" height="952" alt="Mobile prototype with a New badge in the bottom menu" loading="lazy"><img src="img/test-desktop.webp" width="1145" height="750" alt="Desktop prototype with a New badge on the Plan menu item" loading="lazy"></div>
+  </div>
+</div></div>
+
+<!-- WHY IT MATTERS -->
+<div class="sheet"><div class="in">
+  <div class="label"><svg class="i" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M480-880q20 190 120 290t280 110q-180 20-280 120T480-80q-20-190-120-280T80-480q180-10 280-110t120-290Z"/></svg>
+Why it matters to Google</div>
+  <h2>AI is taking over trip ideas. Google Maps knows the details AI gets wrong.</h2>
+  <p class="lead">We framed the business case as money Google keeps, not new money. These are our estimates from public sources.</p>
+  <div class="biz">
+    <div class="bz"><div class="k">The risk</div><b>~$1.7B</b><p>of Google's ~$10B a year in travel ads at risk, as 17% of travellers now get trip ideas from AI.</p><small>Skift, 2024 · IATA Global Passenger Survey 2026</small></div>
+    <div class="bz"><div class="k">The opening</div><b>55%</b><p>of AI-using travellers got wrong prices, opening hours or other details, the things Maps knows best.</p><small>Greetwell, Aug 2026 · 485 US AI users</small></div>
+    <div class="bz win"><div class="k">What Plan keeps</div><b>~$170M</b><p>a year, if Plan keeps 1 in 10 of those AI planners planning inside Google.</p><small>Range $80–490M · money kept, not new money</small></div>
+  </div>
+  <div class="trust">
+    <div><b>27%</b><span>of AI-using travellers hit at least one bad recommendation (Expedia Group, 2026)</span></div>
+    <div><b>59%</b><span>still plan with search engines, against 8% who rely on AI chatbots (Expedia Group, 2026)</span></div>
+    <div><b>74%</b><span>of our active planners already save places in Google Maps lists (our survey)</span></div>
+  </div>
+</div></div>
+
+<!-- METRICS + LOOP -->
+<div class="sheet"><div class="in">
+  <div class="label"><svg class="i" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M528-248.18q-28-28.19-28-69Q500-358 528.18-386q28.19-28 69-28Q638-414 666-385.82q28 28.19 28 69Q694-276 665.82-248q-28.19 28-69 28Q556-220 528-248.18ZM180-80q-24 0-42-18t-18-42v-620q0-24 18-42t42-18h65v-28q0-13.6 9-22.8 9-9.2 23.02-9.2t23.5 9.2Q310-861.6 310-848v28h340v-28q0-13.6 9-22.8 9-9.2 23.02-9.2t23.5 9.2Q715-861.6 715-848v28h65q24 0 42 18t18 42v620q0 24-18 42t-42 18H180Zm0-60h600v-430H180v430Zm0-490h600v-130H180v130Zm0 0v-130 130Z"/></svg>Measuring success</div>
+  <h2>Two goals: trips planned in Maps, and every trip bringing in the next.</h2>
+  <p class="lead">Year-one targets we'd propose. They're for discussion, not research findings.</p>
+  <div class="goals">
+    <div class="goal"><h3>Goal 1 · Trips get planned in Maps</h3><p>Saved places become a day-by-day plan, without a sheet. Today 82% of people we surveyed want this (45 / 55).</p>
+      <div class="gm"><div><div class="k">Adoption</div><b>1 in 10</b><span>saved trip lists turned into a plan</span></div><div><div class="k">On the trip</div><b>6 in 10</b><span>plans opened again during the trip</span></div><div><div class="k">Repeat</div><b>4 in 10</b><span>planners who plan their next trip in Maps too</span></div></div></div>
+    <div class="goal"><h3>Goal 2 · Every trip brings in the next traveller</h3><p>Tracks the Day recap loop. Today 71% of active planners find places on social media (30 / 42).</p>
+      <div class="gm"><div><div class="k">Share</div><b>1 in 5</b><span>trips that share a Day recap</span></div><div><div class="k">Reach</div><b>10+</b><span>views per shared recap</span></div><div><div class="k">Convert</div><b>1 in 20</b><span>viewers who save a place from a recap</span></div></div></div>
+  </div>
+  <div class="loop">
+    <figure><img src="img/recap-photo.webp" width="356" height="752" alt="Day recap with photos of each stop" loading="lazy"><figcaption>Photo recap</figcaption></figure>
+    <figure><img src="img/recap-map.webp" width="359" height="750" alt="Day recap with the route on a map" loading="lazy"><figcaption>Map recap</figcaption></figure>
+    <div>
+      <h3 style="font:500 22px/28px var(--f)">Every day becomes a story</h3>
+      <ol>
+        <li>Plan the day in Google Maps.</li>
+        <li>At night, Plan makes a Day recap: route, stops and photos.</li>
+        <li>Share it to Instagram, TikTok or WhatsApp.</li>
+        <li>Friends tap it, land in Google Maps, save the places and plan their own trip.</li>
+      </ol>
+      <p class="note">Back to the start: the trip in our story began with a reel.</p>
+    </div>
+  </div>
+</div></div>
+
+<!-- ROADMAP -->
+<div class="sheet"><div class="in">
+  <div class="label"><svg class="i" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M380-490h184v49q0 10 9.5 14t16.5-3l69-69q9-9 9-21.5t-9-21.5l-69-69q-7-7-16.5-3t-9.5 14v50H350q-13 0-21.5 8.5T320-520v130q0 13 8.5 21.5T350-360q13 0 21.5-8.5T380-390v-100ZM480-77q-12 0-23.5-4T437-93L93-437q-8-8-12-19.5T77-480q0-12 4-23.5T93-523l344-344q8-8 19.5-12t23.5-4q12 0 23.5 4t19.5 12l344 344q8 8 12 19.5t4 23.5q0 12-4 23.5T867-437L523-93q-8 8-19.5 12T480-77Z"/></svg>What's next</div>
+  <h2>A roadmap with a gate before each phase.</h2>
+  <p class="lead">Each phase starts only when the one before it meets its gate. Timings and targets are proposals.</p>
+  <div class="road">
+    <div class="ph3"><div class="when">0–3 months</div><h3>Launch the core</h3><div class="sv">Solves pain points 1 and 2</div><ul><li>“Plan this trip” on every saved list, since 75% missed the button in testing</li><li>Saved places sorted into days, drag to reshape</li><li>A/B test against today's saved lists</li></ul><div class="gate">Gate: 1 in 10 saved trip lists become a plan</div></div>
+    <div class="ph3"><div class="when">3–9 months</div><h3>Bring every save into Maps</h3><div class="sv">Solves rivals and spreadsheets (2.3 tools)</div><ul><li>Save from Instagram, TikTok and YouTube straight into Maps</li><li>Two-way Google Sheets import and export</li><li>Bookings from Gmail and Calendar, opt-in</li></ul><div class="gate">Gate: retyping drops from 62% to under 30%</div></div>
+    <div class="ph3"><div class="when">9–18 months</div><h3>Win the whole trip</h3><div class="sv">Solves AI taking over planning (17% and growing)</div><ul><li>Re-plan on the day with live hours, closures and weather</li><li>Day recap to share: the growth loop</li><li>Tourism board campaigns that end in a plan</li></ul><div class="gate">Gate: 1 in 5 trips share a recap · ~$170M kept</div></div>
+  </div>
+</div></div>
+
+<!-- REFLECTION -->
+<div class="sheet"><div class="in">
+  <div class="label"><svg class="i" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M180-180h44l472-471-44-44-472 471v44Zm-30 60q-13 0-21.5-8.5T120-150v-73q0-12 5-23.5t13-19.5l557-556q8-8 19-12.5t23-4.5q11 0 22 4.5t20 12.5l44 44q9 9 13 20t4 22q0 11-4.5 22.5T823-694L266-138q-8 8-19.5 13t-23.5 5h-73Zm629-617-41-41 41 41Zm-105 64-22-22 44 44-22-22Z"/></svg>Reflection</div>
+  <h2>What I'd keep, and what I'd change.</h2>
+  <div class="refl">
+    <div class="rf"><div class="hd">What worked</div><b>Building on real maps</b><p>Real places, routes and travel times meant testers judged a plan they could believe, not a mock-up.</p></div>
+    <div class="rf"><div class="hd">What I'd do differently</div><b>Test the entry point first</b><p>Three in four testers couldn't find Plan. A quick first-click test of the menu before 29 versions would have caught it sooner.</p></div>
+    <div class="rf"><div class="hd">What's next</div><b>The trip itself</b><p>Part 1 found plans break on the trip. Next: a mode for the day itself, and a moderated test with people's real saved lists.</p></div>
+  </div>
+  <figure class="vid" style="margin-left:0;margin-right:0"><video data-play src="media/tagline-v1.mp4" poster="media/tagline-v1-poster.jpg" muted loop playsinline preload="none" aria-label="You saved the places. We'll plan the days."></video></figure>
+</div></div>
+
+<!-- BACK -->
+<div class="next"><div class="in">
+  <div><div class="label"><svg class="i" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M380-490h184v49q0 10 9.5 14t16.5-3l69-69q9-9 9-21.5t-9-21.5l-69-69q-7-7-16.5-3t-9.5 14v50H350q-13 0-21.5 8.5T320-520v130q0 13 8.5 21.5T350-360q13 0 21.5-8.5T380-390v-100ZM480-77q-12 0-23.5-4T437-93L93-437q-8-8-12-19.5T77-480q0-12 4-23.5T93-523l344-344q8-8 19.5-12t23.5-4q12 0 23.5 4t19.5 12l344 344q8 8 12 19.5t4 23.5q0 12-4 23.5T867-437L523-93q-8 8-19.5 12T480-77Z"/></svg>Part 1</div><h2>Research: saved pins, no plan.</h2><p class="s">Desk research, four interviews, a 55-person survey, and the insight this part was built on.</p></div>
+  <a class="pill" href="../research/" style="text-decoration:none">Read part 1</a>
+</div></div>
+<footer class="foot">
+  <div class="in top">
+    <p class="quote">“You saved the places. We'll plan the days.”</p>
+    <div>
+      <p class="eyebrow">Team 5</p>
+      <div class="team"><span class="tchip sel">Feryanto</span><span class="tchip">Joshua</span><span class="tchip">Hazel</span><span class="tchip">Cerlyn</span></div>
+      <p class="fp">Google Plan is a student concept, not affiliated with Google. Creators, ratings, busyness and recaps in the prototype are sample or simulated data. Business figures are our estimates from public sources.</p>
+    </div>
+  </div>
+  <div class="base"><div class="in"><span>NTU PACE AIUX, Cohort 2</span><span>Feryanto · 2026</span></div></div>
+</footer>
+
+</div>
+</body>
+</html>
