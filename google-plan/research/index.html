@@ -319,13 +319,26 @@ h1{font-size:clamp(48px,6.2vw,88px);line-height:1.05}
   .foot .quote{font-size:24px;line-height:32px}
   .foot .base .in{flex-direction:column;align-items:flex-start;gap:2px;padding-top:14px;padding-bottom:14px}
 }
+/* header logo + story section (moved from part 2 on 2026-12-15) */
+.mk-logo{display:block;width:32px;height:32px}
+.story{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:48px}
+.story figure{margin:0}
+.story img{display:block;width:100%;height:auto;border-radius:14px;border:1px solid var(--hair)}
+.story figcaption{display:flex;gap:10px;align-items:baseline;margin-top:12px;font:400 15px/22px var(--f);color:var(--mute)}
+.story figcaption b{font:500 13px/18px var(--f);color:var(--teal-text);white-space:nowrap}
+.painp{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:32px}
+.painp>div{border:1px solid var(--hair);border-radius:14px;padding:24px 28px}
+.painp .k{font:500 13px/18px var(--f);color:var(--teal-text)}
+.painp b{display:block;font:400 26px/34px var(--f);letter-spacing:-.3px;margin-top:8px}
+.painp span{display:block;margin-top:10px;font:400 14px/20px var(--f);color:var(--mute)}
+@media (max-width:700px){.story,.painp{grid-template-columns:1fr}.painp b{font-size:22px;line-height:30px}}
 </style>
 </head>
 <body>
 <div class="page">
 
 <div class="bar"><div class="in">
-  <div class="brand"><span class="mk"><svg class="i" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="m592-127-243-86-188 75q-8 3-15 1.5t-13-5.5q-6-4-9.5-10t-3.5-14v-565q0-13 7.5-23t19.5-15l182-64q5-2 10-2.5t10-.5q5 0 10 .5t10 2.5l243 85 187-75q8-3 15-2t13 5q6 4 9.5 10.5T840-795v572q0 11-7.5 19T814-192l-182 65q-5 2-10 2.5t-10 .5q-5 0-10-.5t-10-2.5Zm-14-68v-505l-196-66v505l196 66Zm60 0 142-47v-512l-142 54v505Zm-458-12 142-54v-505l-142 47v512Zm458-493v505-505Zm-316-66v505-505Z"/></svg></span>Google Plan</div>
+  <div class="brand"><img class="mk-logo" src="img/plan-logo.png" width="32" height="32" alt="">Google Plan</div>
   <div class="tabs"><span class="tab on">Research</span><a class="tab" href="../solution/">Solution <span class="b">Part 2</span></a></div>
   <a class="home" href="../../#work"><svg viewBox="0 0 22 14" width="18" height="12" aria-hidden="true"><path d="M21 7H2M8 1 2 7l6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="lg">Back to portfolio</span><span class="sm">Portfolio</span></a>
 </div></div>
@@ -369,9 +382,9 @@ h1{font-size:clamp(48px,6.2vw,88px);line-height:1.05}
     </svg>
     <div class="ddkey">
       <div><b>Discover</b><span>Desk research, 4 interviews, a 55-person survey</span></div>
-      <div><b>Define</b><span>Coding, triangulation, one insight, persona, metric</span></div>
+      <div><b>Define</b><span>Coding, triangulation, one insight, story, metric</span></div>
       <div class="later"><b>Develop</b><span>Concepts and prototype, part 2</span></div>
-      <div class="later"><b>Deliver</b><span>Usability tests and final build, part 2</span></div>
+      <div class="later"><b>Deliver</b><span>Final prototype, part 2</span></div>
     </div>
   </div>
 </div></div>
@@ -400,7 +413,7 @@ h1{font-size:clamp(48px,6.2vw,88px);line-height:1.05}
     </div>
     <div class="vc"><div class="hd"><span class="badge b-unk">Untested</span><span class="cnt">2 of 7</span></div>
       <div class="it"><b>Saved pins rarely become a plan</b>No question measured it.</div>
-      <div class="it"><b>People would trust a generated plan</b>Interviews hint they resist rigid plans. Part 2 tests this.</div>
+      <div class="it"><b>People would trust a generated plan</b>Interviews hint they resist rigid plans. Still open after part 2.</div>
     </div>
   </div>
 </div></div>
@@ -412,11 +425,11 @@ h1{font-size:clamp(48px,6.2vw,88px);line-height:1.05}
   <p class="lead">Before talking to anyone, we read what others had measured. It showed the size of the problem and where current tools fall short.</p>
   <div class="figs">
     <div class="fg"><div class="hd"><svg class="i" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M480-880q20 190 120 290t280 110q-180 20-280 120T480-80q-20-190-120-280T80-480q180-10 280-110t120-290Z"/></svg>
-Effort</div><div class="n">18 hrs</div><p>spent researching one trip, across about 277 web pages, before booking anything.</p><small>Go City, 2,000 US travellers, 2024. Expedia, Path to Purchase, 2023.</small></div>
+Effort</div><div class="n">16 hrs</div><p>to plan and book one trip, across 65 touchpoints before booking, up from 45 in 2018.</p><small>Priceline, US, Feb 2024. McKinsey &amp; Skift Research, 2026.</small></div>
     <div class="fg"><div class="hd"><svg class="i" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M480-880q20 190 120 290t280 110q-180 20-280 120T480-80q-20-190-120-280T80-480q180-10 280-110t120-290Z"/></svg>
-Trust</div><div class="n">37%</div><p>of travellers already plan with AI, but only 17 to 20% trust what it returns.</p><small>Allianz Travel Confidence Index, 2026. Phocuswright, The Trust Economy, 2026.</small></div>
+Trust</div><div class="n">17%</div><p>of travellers use AI for trip ideas, yet 59% still plan with search engines and only 8% rely on AI chatbots.</p><small>IATA Global Passenger Survey, 2026. Expedia Group, The AI Trust Gap, Apr 2026.</small></div>
     <div class="fg"><div class="hd"><svg class="i" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M480-880q20 190 120 290t280 110q-180 20-280 120T480-80q-20-190-120-280T80-480q180-10 280-110t120-290Z"/></svg>
-Accuracy</div><div class="n">1 in 6</div><p>AI planner users were sent to a place that doesn't exist.</p><small>Greetwell, 485 AI users, 2026.</small></div>
+Accuracy</div><div class="n">55%</div><p>of AI-using travellers hit at least one bad recommendation, and 27% got wrong prices or opening hours.</p><small>Greetwell, 485 US AI users, Aug 2026.</small></div>
   </div>
 </div></div>
 
@@ -472,7 +485,7 @@ Accuracy</div><div class="n">1 in 6</div><p>AI planner users were sent to a plac
       <text x="540" y="94" fill="#1E1E1E" font-family="Google Sans" font-size="20" font-weight="500" text-anchor="middle">All 55</text>
       <text x="540" y="113" fill="#5E5E5E" font-family="Google Sans" font-size="12" text-anchor="middle">rate 5 ideas</text>
     </svg>
-    <p class="callout">Most people save in Maps, then rebuild the plan somewhere else. <b>52% keep a spreadsheet next to their Maps list.</b></p>
+    <p class="callout">Most people save in Maps, then rebuild the plan somewhere else. <b>84% of Maps savers retype the same places by hand.</b></p>
   </div>
   <div class="charts">
     <div class="ch"><h3>Where places get organised</h3><p class="s">Active planners, pick any, n = 42</p>
@@ -551,9 +564,9 @@ The insight</div>
   <h2 style="margin-bottom:40px">Five findings behind it, strongest first.</h2>
   <div class="fds">
     <div class="fd"><span class="n">1</span><div><div class="hd"><h3>Finding places isn't hard. Fitting them into a day is.</h3><span class="badge b-yes">High confidence</span></div>
-      <div class="cols"><div><b>Survey</b>83% use tools for recommendations, yet only 38% find choosing hard. 76% struggle with logistics or schedules.</div><div><b>Interviews</b>“There's no efficient way of organizing them into like a day.” P2</div><div><b>So we should</b>Put the effort into grouping, timing and travel between places, not more discovery.</div></div></div></div>
+      <div class="cols"><div><b>Survey</b>83% use tools for recommendations, yet only 38% find choosing hard. 76% struggle with logistics or schedules, and 31% raised it unprompted.</div><div><b>Interviews</b>“There's no efficient way of organizing them into like a day.” P2</div><div><b>So we should</b>Put the effort into grouping, timing and travel between places, not more discovery.</div></div></div></div>
     <div class="fd"><span class="n">2</span><div><div class="hd"><h3>Pins are where places are saved. The plan lives in a spreadsheet.</h3><span class="badge b-part">Medium</span></div>
-      <div class="cols"><div><b>Survey</b>74% use Maps lists, 60% a spreadsheet, 52% both for the same trip.</div><div><b>Interviews</b>“…rather than me sorting it out manually in the Excel sheet.” P1</div><div><b>So we should</b>Do what the sheet does: show the whole trip, reorder easily, share it.</div></div></div></div>
+      <div class="cols"><div><b>Survey</b>74% use Maps lists, 60% a spreadsheet. 84% of Maps savers retype each place into a sheet, doc, notes or chat.</div><div><b>Interviews</b>“…rather than me sorting it out manually in the Excel sheet.” P1</div><div><b>So we should</b>Do what the sheet does: show the whole trip, reorder easily, share it.</div></div></div></div>
     <div class="fd"><span class="n">3</span><div><div class="hd"><h3>Groups that struggle to agree don't want a shared board.</h3><span class="badge b-weak">Medium to low</span></div>
       <div class="cols"><div><b>Survey</b>Group preferences are hard for 52%, yet the shared board scored no higher among them (50% vs 45%).</div><div><b>Interviews</b>The friction is agreeing on choices, not seeing the plan. P1 checks with the co-planner first.</div><div><b>So we should</b>Treat a generated plan as a first draft for the group to edit, not a final answer.</div></div></div></div>
     <div class="fd"><span class="n">4</span><div><div class="hd"><h3>Spreadsheet planners are less keen on automation.</h3><span class="badge b-weak">Low</span></div>
@@ -564,44 +577,20 @@ The insight</div>
   <div class="lesson"><svg class="i" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="m330-311 213-66q14-5 24-15t15-24l66-213q3-8.64-3.5-15.32T629-648l-213 66q-14 5-24 15t-15 24l-66 213q-3 8.64 3.5 15.32T330-311Zm149.76-129q-16.76 0-28.26-11.74-11.5-11.73-11.5-28.5 0-16.76 11.74-28.26 11.73-11.5 28.5-11.5 16.76 0 28.26 11.74 11.5 11.73 11.5 28.5 0 16.76-11.74 28.26-11.73 11.5-28.5 11.5Zm.51 360q-82.74 0-155.5-31.5Q252-143 197.5-197.5t-86-127.34Q80-397.68 80-480.5t31.5-155.66Q143-709 197.5-763t127.34-85.5Q397.68-880 480.5-880t155.66 31.5Q709-817 763-763t85.5 127Q880-563 880-480.27q0 82.74-31.5 155.5Q817-252 763-197.68q-54 54.31-127 86Q563-80 480.27-80Zm.22-60Q622-140 721-239.49q99-99.48 99-241Q820-622 721-721t-240.51-99q-141.52 0-241 99Q140-622 140-480.49q0 141.52 99.49 241 99.48 99.49 241 99.49ZM480-480Z"/></svg><p><b>Course lesson.</b> A finding says what happened. An insight says why, and it should challenge an assumption.</p></div>
 </div></div>
 
-<!-- PERSONA -->
+<!-- STORY (moved from part 2) -->
 <div class="sheet"><div class="in">
-  <div class="label"><svg class="i" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M30-240q-12.75 0-21.37-8.63Q0-257.25 0-270v-23q0-38.57 41.5-62.78Q83-380 150.38-380q12.16 0 23.39.5t22.23 2.15q-8 17.35-12 35.17-4 17.81-4 37.18v65H30Zm240 0q-12.75 0-21.37-8.63Q240-257.25 240-270v-35q0-32 17.5-58.5T307-410q32-20 76.5-30t96.5-10q53 0 97.5 10t76.5 30q32 20 49 46.5t17 58.5v35q0 12.75-8.62 21.37Q702.75-240 690-240H270Zm510 0v-65q0-19.86-3.5-37.43T765-377.27q11-1.73 22.17-2.23 11.17-.5 22.83-.5 67.5 0 108.75 23.77T960-293v23q0 12.75-8.62 21.37Q942.75-240 930-240H780Zm-480-60h360v-6q0-37-50.5-60.5T480-390q-79 0-129.5 23.5T300-305v5ZM149.57-410q-28.57 0-49.07-20.56Q80-451.13 80-480q0-29 20.56-49.5Q121.13-550 150-550q29 0 49.5 20.5t20.5 49.93q0 28.57-20.5 49.07T149.57-410Zm660 0q-28.57 0-49.07-20.56Q740-451.13 740-480q0-29 20.56-49.5Q781.13-550 810-550q29 0 49.5 20.5t20.5 49.93q0 28.57-20.5 49.07T809.57-410ZM480-480q-50 0-85-35t-35-85q0-51 35-85.5t85-34.5q51 0 85.5 34.5T600-600q0 50-34.5 85T480-480Zm.35-60Q506-540 523-557.35t17-43Q540-626 522.85-643t-42.5-17q-25.35 0-42.85 17.15t-17.5 42.5q0 25.35 17.35 42.85t43 17.5ZM480-300Zm0-300Z"/></svg>Define: persona and journey</div>
-  <h2>Eric already knows where he wants to go.</h2>
-  <p class="lead">A composite of our four interviews, checked against the survey. Every detail traces back to the data.</p>
-  <div class="pers">
-    <img src="img/eric-1.jpg" alt="Eric at his desk late at night">
-    <div>
-      <p class="nm">Eric, 29</p>
-      <p class="rl">Senior portfolio manager, Singapore</p>
-      <dl>
-        <dt>The trip</dt><dd>A getaway with his partner of seven years. He plans to propose. Three months out.</dd>
-        <dt>The tension</dt><dd>A full work calendar and a long list of saved pins. He doesn't want to spend every evening turning them into a plan.</dd>
-      </dl>
-      <p class="say">“I know where we want to go. Why is organising it so hard?”</p>
-    </div>
+  <div class="label"><svg class="i" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="m330-311 213-66q14-5 24-15t15-24l66-213q3-8.64-3.5-15.32T629-648l-213 66q-14 5-24 15t-15 24l-66 213q-3 8.64 3.5 15.32T330-311Zm149.76-129q-16.76 0-28.26-11.74-11.5-11.73-11.5-28.5 0-16.76 11.74-28.26 11.73-11.5 28.5-11.5 16.76 0 28.26 11.74 11.5 11.73 11.5 28.5 0 16.76-11.74 28.26-11.73 11.5-28.5 11.5Zm.51 360q-82.74 0-155.5-31.5Q252-143 197.5-197.5t-86-127.34Q80-397.68 80-480.5t31.5-155.66Q143-709 197.5-763t127.34-85.5Q397.68-880 480.5-880t155.66 31.5Q709-817 763-763t85.5 127Q880-563 880-480.27q0 82.74-31.5 155.5Q817-252 763-197.68q-54 54.31-127 86Q563-80 480.27-80Zm.22-60Q622-140 721-239.49q99-99.48 99-241Q820-622 721-721t-240.51-99q-141.52 0-241 99Q140-622 140-480.49q0 141.52 99.49 241 99.48 99.49 241 99.49ZM480-480Z"/></svg>Define: story and journey</div>
+  <h2>One trip to Japan, three apps, and every place typed in twice.</h2>
+  <p class="lead">We told the problem as one trip we all recognised: a couple planning Tokyo, from the first reel to the airport gate. Nothing in it is unusual, which is the point.</p>
+  <div class="story">
+    <figure><img src="img/story-reel.webp" width="1600" height="900" alt="A TikTok notification: his wife has sent a reel of Tokyo Disneyland" loading="lazy"><figcaption><b>18 Jun</b>It starts with a reel. By the end of the week every feed is Japan, and the flights get booked.</figcaption></figure>
+    <figure><img src="img/story-planning.webp" width="1600" height="900" alt="Planning day: a vlog on the laptop, Google Maps and a spreadsheet on the monitor, TikTok on the phone" loading="lazy"><figcaption><b>12 Sep</b>Planning day: a vlog on the laptop, Maps and a sheet on the monitor, TikTok on the phone.</figcaption></figure>
+    <figure><img src="img/story-threeapps.webp" width="1600" height="900" alt="Arrows show places moving from YouTube and TikTok into Google Maps, then into Google Sheets" loading="lazy"><figcaption><b>20 Sep</b>Each place is typed into Maps, then typed again, row by row, into the sheet.</figcaption></figure>
+    <figure><img src="img/story-sheet.webp" width="1600" height="900" alt="The finished spreadsheet with one column per day of the trip" loading="lazy"><figcaption><b>21 Nov</b>Weeks later the plan is done, and it lives in a spreadsheet, not a map.</figcaption></figure>
   </div>
-  <div class="duo">
-    <div><img src="img/eric-2.jpg" alt="Saving pins"><b>Saving is the easy part</b><span>Blogs, Instagram and Maps open. Pins go in without effort.</span></div>
-    <div><img src="img/eric-3.jpg" alt="Organising in a spreadsheet"><b>Organising is where it breaks</b><span>A few days later, everything he saved has to be rebuilt by hand.</span></div>
-  </div>
-  <div class="jr">
-    <h3>Five jobs, four tools. One step has no owner.</h3>
-    <div class="steps">
-      <div class="sp"><b>Save</b><span>Google Maps</span></div>
-      <div class="sp low"><b>Organise</b><span>Sheets, notes</span></div>
-      <div class="sp"><b>Discuss</b><span>WhatsApp</span></div>
-      <div class="sp"><b>Book</b><span>Booking apps</span></div>
-      <div class="sp"><b>Check</b><span>Maps again</span></div>
-    </div>
-    <svg width="1200" height="100" viewBox="0 0 1200 100" style="display:block;margin-top:8px">
-      <path d="M118 18 C 230 18, 250 84, 358 86 S 490 40, 598 38 S 760 22, 838 24 S 990 46, 1078 42" fill="none" stroke="#007B8A" stroke-width="2.5"/>
-      <circle cx="118" cy="18" r="6" fill="#007B8A"/><circle cx="358" cy="86" r="7" fill="#C03630"/><circle cx="598" cy="38" r="6" fill="#007B8A"/><circle cx="838" cy="24" r="6" fill="#007B8A"/><circle cx="1078" cy="42" r="6" fill="#007B8A"/>
-    </svg>
-  </div>
-  <div class="hmw">
-    <div class="label"><svg class="i" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M180-180h44l472-471-44-44-472 471v44Zm-30 60q-13 0-21.5-8.5T120-150v-73q0-12 5-23.5t13-19.5l557-556q8-8 19-12.5t23-4.5q11 0 22 4.5t20 12.5l44 44q9 9 13 20t4 22q0 11-4.5 22.5T823-694L266-138q-8 8-19.5 13t-23.5 5h-73Zm629-617-41-41 41 41Zm-105 64-22-22 44 44-22-22Z"/></svg>How Might We</div>
-    <p class="q">help active planners turn the places they’ve already saved into a realistic day-by-day plan they can still shape, without rebuilding it in a spreadsheet?</p>
+  <div class="painp">
+    <div><div class="k">Pain point 1</div><b>Every place is moved by hand, twice.</b><span>Backed by findings 1 and 2 above</span></div>
+    <div><div class="k">Pain point 2</div><b>The plan ends up in a sheet, not a map.</b><span>Backed by findings 1 and 2 above</span></div>
   </div>
 </div></div>
 
@@ -631,7 +620,7 @@ The insight</div>
         <div class="r"><svg class="i" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M480-281q14 0 24.5-10.5T515-316q0-14-10.5-24.5T480-351q-14 0-24.5 10.5T445-316q0 14 10.5 24.5T480-281Zm21.5-152.5Q510-442 510-455v-203q0-13-8.5-21.5T480-688q-13 0-21.5 8.5T450-658v203q0 13 8.5 21.5T480-425q13 0 21.5-8.5ZM355-120q-12 0-23.5-5T312-138L138-312q-8-8-13-19.5t-5-23.5v-250q0-12 5-23.5t13-19.5l174-174q8-8 19.5-13t23.5-5h250q12 0 23.5 5t19.5 13l174 174q8 8 13 19.5t5 23.5v250q0 12-5 23.5T822-312L648-138q-8 8-19.5 13t-23.5 5H355Zm0-60h250l175-175v-250L605-780H355L180-605v250l175 175Zm125-300Z"/></svg><span>That people would adopt, or pay for, the feature.</span></div>
         <div class="r"><svg class="i" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M480-281q14 0 24.5-10.5T515-316q0-14-10.5-24.5T480-351q-14 0-24.5 10.5T445-316q0 14 10.5 24.5T480-281Zm21.5-152.5Q510-442 510-455v-203q0-13-8.5-21.5T480-688q-13 0-21.5 8.5T450-658v203q0 13 8.5 21.5T480-425q13 0 21.5-8.5ZM355-120q-12 0-23.5-5T312-138L138-312q-8-8-13-19.5t-5-23.5v-250q0-12 5-23.5t13-19.5l174-174q8-8 19.5-13t23.5-5h250q12 0 23.5 5t19.5 13l174 174q8 8 13 19.5t5 23.5v250q0 12-5 23.5T822-312L648-138q-8 8-19.5 13t-23.5 5H355Zm0-60h250l175-175v-250L605-780H355L180-605v250l175 175Zm125-300Z"/></svg><span>Anything about what happens during the trip.</span></div>
       </div>
-      <div class="risk"><h3>Two risks we hand to part 2</h3><p>Do saved pins really pile up unused? Will people trust a plan made for them? The concept depends on both, and the prototype tests are built to answer them.</p></div>
+      <div class="risk"><h3>Two risks we hand to part 2</h3><p>Do saved pins really pile up unused? Will people trust a plan made for them? The concept depends on both, and both stay open for future testing.</p></div>
     </div>
   </div>
 </div></div>
@@ -641,17 +630,17 @@ The insight</div>
   <div>
     <div class="label"><svg class="i" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M380-490h184v49q0 10 9.5 14t16.5-3l69-69q9-9 9-21.5t-9-21.5l-69-69q-7-7-16.5-3t-9.5 14v50H350q-13 0-21.5 8.5T320-520v130q0 13 8.5 21.5T350-360q13 0 21.5-8.5T380-390v-100ZM480-77q-12 0-23.5-4T437-93L93-437q-8-8-12-19.5T77-480q0-12 4-23.5T93-523l344-344q8-8 19.5-12t23.5-4q12 0 23.5 4t19.5 12l344 344q8 8 12 19.5t4 23.5q0 12-4 23.5T867-437L523-93q-8 8-19.5 12T480-77Z"/></svg>Next</div>
     <h2>Part 2: from insight to a plan you can walk.</h2>
-    <p class="s">Develop and Deliver. Concepts, the Google Plan prototype, usability tests and what we'd ship.</p>
+    <p class="s">Develop and Deliver. Principles, the Google Plan prototype and what we'd ship.</p>
   </div>
   <a class="pill" href="../solution/" style="text-decoration:none">Read part 2</a>
 </div></div>
 <footer class="foot">
   <div class="in top">
-    <p class="quote">“I know where we want to go. Why is organising it so hard?”</p>
+    <p class="quote">“I have all these places on Google Maps, but there's no efficient way of organizing them into like a day.”</p>
     <div>
       <p class="eyebrow">Team 5</p>
       <div class="team"><span class="tchip sel">Feryanto</span><span class="tchip">Joshua</span><span class="tchip">Hazel</span><span class="tchip">Cerlyn</span></div>
-      <p class="fp">Google Plan is a student concept, not affiliated with Google. Participants are anonymised, and persona images are AI-generated.</p>
+      <p class="fp">Google Plan is a student concept, not affiliated with Google. Participants are anonymised.</p>
     </div>
   </div>
   <div class="base"><div class="in"><span>NTU PACE AIUX, Cohort 2</span><span>Feryanto · 2026</span></div></div>
