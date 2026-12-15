@@ -572,7 +572,6 @@ h2{width:1200px}
 .loop figcaption{margin-top:12px;font:500 14px/20px var(--f);color:var(--mute)}
 .loop ol{list-style:none;counter-reset:s}
 .loop li{counter-increment:s;display:grid;grid-template-columns:40px 1fr;gap:12px;padding:16px 0;border-top:1px solid var(--hair);font:400 16px/24px var(--f)}
-.loop li:before{content:counter(s);width:32px;height:32px;border-radius:50%;background:var(--tonal);color:var(--teal-deep);font:500 15px/32px var(--f);text-align:center}
 .loop .note{margin-top:14px;font:400 15px/22px var(--f);color:var(--mute)}
 .road{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:48px}
 .ph3{border-radius:14px;border:1px solid var(--hair);padding:28px;display:flex;flex-direction:column}
@@ -726,7 +725,9 @@ h1{font-size:clamp(48px,6.2vw,88px);line-height:1.05}
 .hmwq{max-width:1000px}
 @media (max-width:1100px){
   .chap{grid-template-columns:1fr;gap:28px}
-  .pains,.rival,.fix,.biz,.goals,.side,.road,.loop,.trust,.builds,.trio,.refl{grid-template-columns:1fr}
+  .pains,.rival,.fix,.biz,.goals,.side,.road,.trust,.builds,.trio,.refl{grid-template-columns:1fr}
+  .loop{grid-template-columns:1fr 1fr}
+  .loop>div{grid-column:1/-1}
   .loop img{max-width:260px}
   .pr{grid-template-columns:48px 1fr}
   .pr .from{grid-column:2;justify-self:start;margin-top:8px}
@@ -962,8 +963,8 @@ Why it matters to Google</div>
       <div class="gm"><div><div class="k">Share</div><b>1 in 5</b><span>trips that share a Day recap</span></div><div><div class="k">Reach</div><b>10+</b><span>views per shared recap</span></div><div><div class="k">Convert</div><b>1 in 20</b><span>viewers who save a place from a recap</span></div></div></div>
   </div>
   <div class="loop">
-    <figure><img src="img/recap-photo.webp" alt="Day recap with photos of each stop" loading="lazy"><figcaption>Photo recap</figcaption></figure>
-    <figure><img src="img/recap-map.webp" alt="Day recap with the route on a map" loading="lazy"><figcaption>Map recap</figcaption></figure>
+    <figure><img src="img/recap-map.webp" alt="Day recap with the route on a map" loading="lazy"><figcaption>Photo recap</figcaption></figure>
+    <figure><img src="img/recap-photo.webp" alt="Day recap with photos of each stop" loading="lazy"><figcaption>Map recap</figcaption></figure>
     <div>
       <h3 style="font:500 22px/28px var(--f)">Every day becomes a story</h3>
       <ol>
