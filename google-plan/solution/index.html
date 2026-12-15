@@ -774,6 +774,31 @@ Create travel plan</span></div>
   </dl>
 </div></div>
 
+<!-- LIVE PROTOTYPE -->
+<div class="sheet" id="try"><div class="in">
+  <div class="label"><svg class="i" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M320-258v-450q0-14 9-22t21-8q4 0 8 1t8 3l354 226q7 5 10.5 11t3.5 14q0 8-3.5 14T720-458L366-232q-4 2-8 3t-8 1q-12 0-21-8t-9-22Z"/></svg>Try it yourself</div>
+  <h2>The live prototype. Pick a moment, or click around.</h2>
+  <p class="lead">This is the real build, running in the page. Choose a moment and it clicks through the app for you, or use it like any website. Places, routes and travel times are real; creators, ratings and recaps are sample data.</p>
+  <div class="live">
+    <div class="scenes">
+      <div class="sgrp"><h3>Before the trip</h3><div class="schips" data-grp="before"></div></div>
+      <div class="sgrp"><h3>On the trip, and after</h3><div class="schips" data-grp="during"></div></div>
+      <div class="sgrp"><h3>Plans from travellers</h3><div class="schips" data-grp="community"></div></div>
+      <p class="hint" id="hint">Each moment starts from a fresh load, so it takes a few seconds.</p>
+    </div>
+    <div class="win">
+      <div class="wbar"><i></i><i></i><i></i><span class="wurl"><img src="../research/img/plan-logo.png" alt="">feryferyanto1995.github.io/google-plan-prototype</span>
+        <button class="wbtn" id="wreset" type="button"><svg class="i" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M480-160q-133 0-226.5-93.5T160-480q0-133 93.5-226.5T480-800q85 0 149 34.5T740-671v-99q0-13 8.5-21.5T770-800q13 0 21.5 8.5T800-770v194q0 13-8.5 21.5T770-546H576q-13 0-21.5-8.5T546-576q0-13 8.5-21.5T576-606h138q-38-60-97-97t-137-37q-109 0-184.5 75.5T220-480q0 109 75.5 184.5T480-220q75 0 140-39.5T717-366q5-11 16.5-16.5t22.5-.5q12 5 16 16.5t-1 23.5q-39 84-117.5 133.5T480-160Z"/></svg>Start over</button>
+        <a class="wbtn" href="https://feryferyanto1995.github.io/google-plan-prototype/" target="_blank" rel="noopener">Open full screen</a></div>
+      <div class="wview" id="wview">
+        <iframe id="app" title="Google Plan live prototype" loading="lazy"></iframe>
+        <div class="wload" id="wload" hidden><div class="spin"></div><b id="wloadt">Opening…</b><span>Clicking through the prototype for you</span></div>
+        <button class="wstart" id="wstart" type="button"><svg class="i" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M320-258v-450q0-14 9-22t21-8q4 0 8 1t8 3l354 226q7 5 10.5 11t3.5 14q0 8-3.5 14T720-458L366-232q-4 2-8 3t-8 1q-12 0-21-8t-9-22Z"/></svg>Load the live prototype</button>
+      </div>
+    </div>
+  </div>
+</div></div>
+
 <!-- BRIDGE -->
 <div class="sheet"><div class="in">
   <div class="label"><svg class="i" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="m592-127-243-86-188 75q-8 3-15 1.5t-13-5.5q-6-4-9.5-10t-3.5-14v-565q0-13 7.5-23t19.5-15l182-64q5-2 10-2.5t10-.5q5 0 10 .5t10 2.5l243 85 187-75q8-3 15-2t13 5q6 4 9.5 10.5T840-795v572q0 11-7.5 19T814-192l-182 65q-5 2-10 2.5t-10 .5q-5 0-10-.5t-10-2.5Zm-14-68v-505l-196-66v505l196 66Zm60 0 142-47v-512l-142 54v505Zm-458-12 142-54v-505l-142 47v512Zm458-493v505-505Zm-316-66v505-505Z"/></svg>How we worked</div>
@@ -909,31 +934,6 @@ Develop: the solution</div>
     <div class="fst"><b>Google Plan</b><span>sorts saved places into days</span></div>
     <div class="fst"><b>Google Plan</b><span>drag to shape each day</span></div>
     <div class="fst gap"><b>No sheet</b><span>no back and forth</span></div>
-  </div>
-</div></div>
-
-<!-- LIVE PROTOTYPE -->
-<div class="sheet" id="try"><div class="in">
-  <div class="label"><svg class="i" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M320-258v-450q0-14 9-22t21-8q4 0 8 1t8 3l354 226q7 5 10.5 11t3.5 14q0 8-3.5 14T720-458L366-232q-4 2-8 3t-8 1q-12 0-21-8t-9-22Z"/></svg>Try it yourself</div>
-  <h2>The live prototype. Pick a moment, or click around.</h2>
-  <p class="lead">This is the real build, running in the page. Choose a moment and it clicks through the app for you, or use it like any website. Places, routes and travel times are real; creators, ratings and recaps are sample data.</p>
-  <div class="live">
-    <div class="scenes">
-      <div class="sgrp"><h3>Before the trip</h3><div class="schips" data-grp="before"></div></div>
-      <div class="sgrp"><h3>On the trip, and after</h3><div class="schips" data-grp="during"></div></div>
-      <div class="sgrp"><h3>Plans from travellers</h3><div class="schips" data-grp="community"></div></div>
-      <p class="hint" id="hint">Each moment starts from a fresh load, so it takes a few seconds.</p>
-    </div>
-    <div class="win">
-      <div class="wbar"><i></i><i></i><i></i><span class="wurl"><img src="../research/img/plan-logo.png" alt="">feryferyanto1995.github.io/google-plan-prototype</span>
-        <button class="wbtn" id="wreset" type="button"><svg class="i" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M480-160q-133 0-226.5-93.5T160-480q0-133 93.5-226.5T480-800q85 0 149 34.5T740-671v-99q0-13 8.5-21.5T770-800q13 0 21.5 8.5T800-770v194q0 13-8.5 21.5T770-546H576q-13 0-21.5-8.5T546-576q0-13 8.5-21.5T576-606h138q-38-60-97-97t-137-37q-109 0-184.5 75.5T220-480q0 109 75.5 184.5T480-220q75 0 140-39.5T717-366q5-11 16.5-16.5t22.5-.5q12 5 16 16.5t-1 23.5q-39 84-117.5 133.5T480-160Z"/></svg>Start over</button>
-        <a class="wbtn" href="https://feryferyanto1995.github.io/google-plan-prototype/" target="_blank" rel="noopener">Open full screen</a></div>
-      <div class="wview" id="wview">
-        <iframe id="app" title="Google Plan live prototype" loading="lazy"></iframe>
-        <div class="wload" id="wload" hidden><div class="spin"></div><b id="wloadt">Opening…</b><span>Clicking through the prototype for you</span></div>
-        <button class="wstart" id="wstart" type="button"><svg class="i" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M320-258v-450q0-14 9-22t21-8q4 0 8 1t8 3l354 226q7 5 10.5 11t3.5 14q0 8-3.5 14T720-458L366-232q-4 2-8 3t-8 1q-12 0-21-8t-9-22Z"/></svg>Load the live prototype</button>
-      </div>
-    </div>
   </div>
 </div></div>
 
